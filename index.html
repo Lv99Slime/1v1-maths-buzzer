@@ -1,0 +1,2559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1v1 Maths Buzzer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Reggae+One&family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+TC:wght@500;700;900&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Skin D, sunset anime. Flat sky bands with slow speed lines behind the play area; every piece has a thick
+     brown outline and a hard shadow; the two team panels are slanted like manga panels. One world, one theme. */
+  color-scheme:light;
+  --paper:#FFF3DC; --grid:#F3DDBB; --grid-strong:#E6C9A0;
+  --ink:#3A1F1A; --ink-soft:#6B4636; --card:#FFF8EA; --shadow:#3A1F1A;
+  --a:#FF8A2A; --a-ink:#A64600; --a-on:#3A1F1A;
+  --b:#CF3349; --b-ink:#9E1F33; --b-on:#FFF8EA;
+  --good:#1B7F53; --bad:#C62828; --sem-on:#ffffff;
+  --hi:#FFE45C; --hi-on:#3A1F1A;
+  --sky1:#FFE0A6; --sky2:#FFC27E; --sky3:#FFA06C; --sky4:#F47F60;
+  --font-display:"Mochiy Pop One","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  --font-body:"Zen Maru Gothic","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --font-sfx:"Reggae One","Mochiy Pop One","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  --font-math:"STIX Two Text","Cambria Math","Times New Roman","Noto Sans TC","Microsoft JhengHei",serif;
+  --outline:4px 4px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink),2px 2px 0 var(--ink);
+  --outline-light:3px 3px 0 var(--card),-2px -2px 0 var(--card),2px -2px 0 var(--card),-2px 2px 0 var(--card);
+  --edge:4px; --r:18px;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{height:100%;margin:0}
+body{
+  font-family:var(--font-body); font-weight:700; color:var(--ink); background-color:var(--sky2);
+  background-image:linear-gradient(180deg,var(--sky1) 0 30%,var(--sky2) 30% 58%,var(--sky3) 58% 82%,var(--sky4) 82% 100%);
+  background-attachment:fixed;
+  font-size:17px; line-height:1.45; -webkit-text-size-adjust:100%;
+}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--b-ink);outline-offset:3px}
+h1,h2,h3,p{margin:0}
+h1,h2{text-wrap:balance}
+kbd{font-family:var(--font-body);font-weight:700;font-size:.8em;border:2px solid currentColor;border-radius:6px;padding:0 .4em;line-height:1.5;display:inline-block;min-width:1.7em;text-align:center}
+
+/* ---------- shared pieces ---------- */
+.btn{
+  border:var(--edge) solid var(--ink); background:var(--card); color:var(--ink);
+  border-radius:12px; padding:.55em 1em; font-weight:700; box-shadow:4px 4px 0 var(--shadow);
+  display:inline-flex; align-items:center; gap:.5em; justify-content:center;
+}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--shadow)}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.quiet{box-shadow:none;border-width:2px;padding:.35em .75em;font-size:.88rem}
+.btn.quiet:active{transform:none;background:var(--grid)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.tag{display:inline-block;border:2px solid var(--ink);border-radius:999px;padding:.05em .7em;font-size:.85rem;font-weight:700}
+.math{font-family:var(--font-math);white-space:nowrap}
+.math i{font-style:italic}
+.math .up{font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.82em;line-height:1.15;margin:0 .14em}
+.frac>.n{border-bottom:.07em solid currentColor;padding:0 .2em .04em}
+.frac>.d{padding:.04em .2em 0}
+.sqrt{display:inline-flex;align-items:stretch;vertical-align:middle}
+.sqrt .rad{font-size:1.15em;line-height:1}
+.sqrt .rb{border-top:.07em solid currentColor;padding:0 .12em;margin-top:.08em}
+.sqrt .ri{font-size:.55em;margin-right:-.5em;align-self:flex-start}
+
+/* ---------- setup ---------- */
+#setup{max-width:1080px;margin:0 auto;padding:28px 20px 64px;display:flex;flex-direction:column;gap:28px}
+.setup-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.setup-head h1{font-family:var(--font-display);font-weight:400;font-size:clamp(2.4rem,7vw,4.6rem);line-height:1;letter-spacing:.01em;text-transform:uppercase}
+.setup-head p{color:var(--ink-soft);max-width:46ch;margin-top:8px}
+.lang{display:inline-flex;border:var(--edge) solid var(--ink);border-radius:999px;overflow:hidden;background:var(--card)}
+.lang button{border:0;background:transparent;padding:.35em 1em;font-weight:700}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.versus{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:stretch}
+.namein{
+  width:100%;min-width:0;border:var(--edge) solid var(--ink);border-radius:var(--r);padding:.5em .6em;
+  font-family:var(--font-display);font-size:clamp(1.5rem,4.4vw,3rem);text-align:center;box-shadow:6px 6px 0 var(--shadow);
+}
+.namein.t0{background:var(--a);color:var(--a-on)}
+.namein.t1{background:var(--b);color:var(--b-on)}
+.namein::placeholder{color:inherit;opacity:.75}
+.vs{font-family:var(--font-display);font-size:clamp(1.6rem,4vw,2.6rem);align-self:center}
+.startrow{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.startrow .btn{font-size:1.35rem;padding:.6em 1.6em}
+.startrow .note{color:var(--ink-soft);font-size:.95rem;flex:1;min-width:240px}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:20px}
+fieldset{border:var(--edge) solid var(--ink);border-radius:var(--r);background:var(--card);padding:16px 18px 18px;margin:0;min-width:0;display:flex;flex-direction:column;gap:12px}
+legend{font-family:var(--font-display);font-size:1.25rem;letter-spacing:.03em;text-transform:uppercase;padding:0 .4em}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.row label{flex:1}
+.row input[type="number"]{width:5.5em;border:2px solid var(--ink);border-radius:8px;padding:.25em .4em;background:var(--paper);font-variant-numeric:tabular-nums;text-align:right}
+.check{display:flex;gap:.6em;align-items:flex-start}
+.check input{flex:none;width:1.15em;height:1.15em;margin-top:.2em;accent-color:var(--ink)}
+.wide{grid-column:1/-1}
+.bankline{font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--ink);border-radius:999px;background:transparent;padding:.15em .8em;font-weight:700;font-size:.9rem}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+textarea{width:100%;min-height:150px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);padding:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;resize:vertical}
+.bank-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.msg{font-size:.92rem;white-space:pre-wrap}
+.msg.bad{color:var(--bad)} .msg.good{color:var(--good)}
+details summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:10px}
+.keys{color:var(--ink-soft);font-size:.95rem}
+
+/* ---------- game ---------- */
+#game{height:100%;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:var(--edge) solid var(--ink);background:var(--card);flex-wrap:wrap}
+.bar-l{display:flex;align-items:center;gap:10px;font-weight:700}
+#qcount{font-family:var(--font-display);font-size:1.35rem;letter-spacing:.03em}
+.bar-r{display:flex;gap:8px;flex-wrap:wrap}
+.arena{flex:1;min-height:0;display:grid;grid-template-columns:minmax(170px,21vw) minmax(0,1fr) minmax(170px,21vw);gap:16px;padding:16px}
+.team{display:flex;flex-direction:column;gap:16px;min-height:0}
+.team-card{
+  flex:1;min-height:0;border:var(--edge) solid var(--ink);border-radius:var(--r);background:var(--card);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 10px;text-align:center;
+  transition:background-color .15s,color .15s,opacity .15s;position:relative;
+}
+.team-card .tname{font-weight:700;font-size:clamp(1rem,1.6vw,1.5rem);letter-spacing:.04em;text-transform:uppercase;overflow-wrap:anywhere}
+.team-card .tscore{font-family:var(--font-display);font-size:clamp(3.6rem,9vw,9rem);line-height:1;font-variant-numeric:tabular-nums}
+.team-card[data-team="0"] .tscore,.team-card[data-team="0"] .tname{color:var(--a-ink)}
+.team-card[data-team="1"] .tscore,.team-card[data-team="1"] .tname{color:var(--b-ink)}
+.team-card.is-active[data-team="0"]{background:var(--a);color:var(--a-on)}
+.team-card.is-active[data-team="1"]{background:var(--b);color:var(--b-on)}
+.team-card.is-active .tscore,.team-card.is-active .tname{color:inherit}
+.team-card.is-active{box-shadow:8px 8px 0 var(--shadow)}
+.team-card.is-out{opacity:.5}
+.tdelta{font-family:var(--font-display);font-size:1.5rem;min-height:1.6em;font-variant-numeric:tabular-nums}
+.tdelta.plus{color:var(--good)} .tdelta.minus{color:var(--bad)}
+.team-card.is-active .tdelta{color:inherit}
+.tprog{width:80%;height:10px;border:2px solid currentColor;border-radius:999px;overflow:hidden}
+.tprog i{display:block;height:100%;background:currentColor;width:0;transition:width .3s}
+.tadj{display:flex;gap:6px;opacity:.75}
+.tadj button{border:2px solid currentColor;background:transparent;color:inherit;border-radius:8px;width:2.2em;height:1.8em;font-weight:700;line-height:1}
+.buzz{
+  border:var(--edge) solid var(--ink);border-radius:var(--r);min-height:clamp(84px,17vh,160px);
+  font-family:var(--font-display);font-size:clamp(1.5rem,2.8vw,2.6rem);letter-spacing:.05em;text-transform:uppercase;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  box-shadow:6px 6px 0 var(--shadow);opacity:.55;touch-action:manipulation;user-select:none;-webkit-user-select:none;
+}
+.buzz[data-team="0"]{background:var(--a);color:var(--a-on)}
+.buzz[data-team="1"]{background:var(--b);color:var(--b-on)}
+.buzz:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--shadow)}
+.buzz.is-live{opacity:1;animation:nudge .9s ease-in-out infinite}
+.buzz.is-holding{opacity:1}
+.buzz.is-locked{opacity:1;background:var(--card);color:var(--bad);border-style:dashed;animation:none}
+@keyframes nudge{50%{transform:translateY(-4px)}}
+
+.stage{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:2px 6px 8px 2px}
+.status{
+  align-self:center;border:var(--edge) solid var(--ink);border-radius:999px;padding:.2em 1.1em;
+  font-family:var(--font-display);font-size:clamp(1.3rem,2.6vw,2.2rem);letter-spacing:.04em;text-transform:uppercase;text-align:center;background:var(--card);
+}
+.status[data-tone="hi"]{background:var(--hi);color:var(--hi-on)}
+.status[data-tone="t0"]{background:var(--a);color:var(--a-on)}
+.status[data-tone="t1"]{background:var(--b);color:var(--b-on)}
+.status[data-tone="good"]{background:var(--good);color:var(--sem-on)}
+.status[data-tone="bad"]{background:var(--bad);color:var(--sem-on)}
+.timer{display:flex;align-items:center;gap:12px}
+.timer .track{flex:1;height:16px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--card)}
+.timer i{display:block;height:100%;width:100%;transform-origin:left center;background:var(--ink)}
+.timer[data-tone="t0"] i{background:var(--a)} .timer[data-tone="t1"] i{background:var(--b)}
+.timer b{font-family:var(--font-display);font-weight:400;font-size:1.6rem;min-width:1.6em;text-align:right;font-variant-numeric:tabular-nums}
+.qcard{border:var(--edge) solid var(--ink);border-radius:var(--r);background:var(--card);box-shadow:6px 6px 0 var(--shadow);padding:16px 22px 22px;display:flex;flex-direction:column;gap:10px}
+.qmeta{display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--ink-soft);font-weight:700;font-size:.9rem;flex-wrap:wrap}
+.prompt{font-family:var(--font-math);font-size:clamp(1.5rem,3.3vw,3.2rem);line-height:1.35;text-align:center;padding:.2em 0;overflow-wrap:anywhere}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choice{
+  border:var(--edge) solid var(--ink);border-radius:12px;background:var(--card);padding:.5em .7em;
+  display:flex;align-items:center;gap:.7em;text-align:left;font-family:var(--font-math);font-size:clamp(1.2rem,2.3vw,2.1rem);min-height:2.6em;
+}
+.choice .lab{font-family:var(--font-display);font-size:.9em;border:2px solid currentColor;border-radius:8px;width:1.7em;height:1.7em;display:grid;place-items:center;flex:none}
+.choice .txt{flex:1;min-width:0;overflow-wrap:anywhere}
+.choice kbd{opacity:.6;flex:none}
+.choice:disabled{cursor:default;color:inherit}
+.choices.is-live .choice:not(:disabled){box-shadow:4px 4px 0 var(--shadow)}
+.choices.is-live .choice:not(:disabled):active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--shadow)}
+.choice.is-struck{opacity:.45}
+.choice.is-struck .txt{text-decoration:line-through}
+.choice.is-correct{background:var(--good);color:var(--sem-on)}
+.placeholder{border:2px dashed var(--ink-soft);border-radius:12px;padding:1em;text-align:center;color:var(--ink-soft)}
+.numwrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+.entry{border:var(--edge) solid var(--ink);border-radius:12px;background:var(--card);min-height:2.4em;padding:.2em .6em;font-family:var(--font-math);font-size:clamp(1.8rem,4vw,3.4rem);display:flex;align-items:center;justify-content:center;gap:.4em;font-variant-numeric:tabular-nums}
+.entry .caret{width:.08em;height:1em;background:currentColor;animation:blink 1s steps(1) infinite}
+.entry .unit{font-size:.6em;color:var(--ink-soft)}
+.entry .hint{font-family:var(--font-body);font-size:1rem;color:var(--ink-soft)}
+@keyframes blink{50%{opacity:0}}
+.keypad{display:grid;grid-template-columns:repeat(4,minmax(52px,64px));gap:8px}
+.keypad button{border:2px solid var(--ink);border-radius:10px;background:var(--card);font-weight:700;font-size:1.3rem;height:50px;touch-action:manipulation}
+.keypad button:active:not(:disabled){background:var(--grid-strong)}
+.keypad button:disabled{opacity:.4;cursor:default}
+.keypad .go{grid-column:span 2;background:var(--ink);color:var(--paper)}
+.reveal{border:var(--edge) solid var(--good);border-radius:var(--r);background:var(--card);padding:10px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 28px}
+.reveal .tries,.reveal .math-note{flex-basis:100%}
+.reveal .ans{font-family:var(--font-math);font-size:clamp(1.3rem,2.6vw,2.2rem)}
+.reveal .ans b{font-family:var(--font-body);font-size:.6em;text-transform:uppercase;letter-spacing:.06em;color:var(--good);margin-right:.6em;vertical-align:middle}
+.reveal .tries{color:var(--ink-soft);font-size:.95rem}
+.boxgrid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:6px;width:min(100%,calc(var(--cols) * min(82px,7.2vh) + (var(--cols) - 1) * 6px));margin:0 auto}
+.cell{aspect-ratio:1;border:var(--edge) solid var(--ink);border-radius:10px;display:grid;place-items:center;background:var(--card);font-family:var(--font-math);font-size:clamp(1.1rem,4vh,2.3rem);font-variant-numeric:tabular-nums;line-height:1}
+.cell.blank{border:2px dashed var(--ink-soft)}
+.cell.gap{visibility:hidden}
+.cell.hl{background:var(--hi);color:var(--hi-on);border:var(--edge) solid var(--ink)}
+.boxrule{color:var(--ink-soft);font-size:.9rem}
+.side{display:flex;flex-direction:column;gap:12px;max-width:300px}
+.qcard.box .prompt{font-size:clamp(1.2rem,2.1vw,1.9rem)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start}
+.split .numwrap{grid-template-columns:1fr}
+.solchips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:700;font-size:.95rem}
+.row select{border:2px solid var(--ink);border-radius:8px;padding:.25em .4em;background:var(--paper);max-width:60%}
+.sub{margin-left:1.75em}
+.reveal .math-note{font-family:var(--font-math);font-size:1.15rem}
+.hostrow{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:auto;padding:4px 6px 6px 0;position:sticky;bottom:0}
+.count{font-family:var(--font-display);font-size:clamp(8rem,28vh,18rem);line-height:1;text-align:center;margin:auto}
+
+/* ---------- over ---------- */
+#over{max-width:980px;margin:0 auto;padding:36px 20px 64px;display:flex;flex-direction:column;gap:24px;align-items:center;text-align:center}
+#over .kicker{font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+#over h1{font-family:var(--font-display);font-weight:400;font-size:clamp(2.6rem,8vw,5.5rem);line-height:1.05;text-transform:uppercase}
+#over h1[data-win="0"]{color:var(--a-ink)} #over h1[data-win="1"]{color:var(--b-ink)}
+.final{display:flex;align-items:stretch;gap:18px;justify-content:center;flex-wrap:wrap}
+.fin{border:var(--edge) solid var(--ink);border-radius:var(--r);padding:12px 28px;min-width:190px;box-shadow:6px 6px 0 var(--shadow)}
+.fin.t0{background:var(--a);color:var(--a-on)} .fin.t1{background:var(--b);color:var(--b-on)}
+.fin span{display:block;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.fin b{font-family:var(--font-display);font-weight:400;font-size:clamp(3.4rem,10vw,6rem);line-height:1;font-variant-numeric:tabular-nums}
+.over-actions{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.logwrap{width:100%;overflow-x:auto;border:var(--edge) solid var(--ink);border-radius:var(--r);background:var(--card)}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:.95rem}
+th,td{padding:8px 12px;border-bottom:1px solid var(--grid-strong);vertical-align:middle}
+th{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft)}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+td .math{white-space:normal}
+.dot{display:inline-block;width:.75em;height:.75em;border-radius:50%;margin-right:.45em;border:2px solid var(--ink)}
+.dot.t0{background:var(--a)} .dot.t1{background:var(--b)}
+
+@media (max-width:860px){
+  .arena{grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"c0 c1" "stage stage" "b0 b1";gap:10px;padding:10px 16px 14px}
+  .team{display:contents}
+  .team-card{flex-direction:row;flex-wrap:wrap;gap:4px 12px;padding:6px 10px}
+  .team-card[data-team="0"]{grid-area:c0} .team-card[data-team="1"]{grid-area:c1}
+  .team-card .tscore{font-size:2.6rem}
+  .tprog,.tadj{display:none}
+  .tdelta{min-height:0;font-size:1.1rem}
+  .buzz[data-team="0"]{grid-area:b0} .buzz[data-team="1"]{grid-area:b1}
+  .buzz{min-height:76px}
+  .buzz kbd{display:none}
+  .stage{grid-area:stage}
+  .numwrap{grid-template-columns:1fr;justify-items:center}
+  .split{grid-template-columns:1fr}
+  .side{max-width:none}
+  .sub{margin-left:0}
+  .entry{width:100%}
+  .versus{grid-template-columns:1fr}
+  .vs{justify-self:center}
+}
+@media (max-width:480px){.choices{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+
+/* ==================== Skin D: sunset anime ==================== */
+.sky{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.speedlines{position:absolute;left:50%;top:46%;width:130vmax;height:130vmax;margin:-65vmax 0 0 -65vmax;background:repeating-conic-gradient(rgba(255,255,255,.26) 0deg 3deg,transparent 3deg 10deg);will-change:transform}
+.screen{position:relative;z-index:1}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none}
+.sfx{position:fixed;z-index:61;pointer-events:none;transform:translate(-50%,-50%);font-family:var(--font-sfx);font-size:clamp(2.4rem,5vw,4.2rem);line-height:1;white-space:nowrap;text-shadow:var(--outline-light);animation:sfxpop .95s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes sfxpop{0%{opacity:0;scale:.2;rotate:-25deg}25%{opacity:1;scale:1.25;rotate:-10deg}70%{opacity:1;scale:1;rotate:-12deg}100%{opacity:0;scale:1.05;rotate:-12deg;translate:0 -18px}}
+@keyframes pop{0%{scale:.55;opacity:0}100%{scale:1;opacity:1}}
+@keyframes cutinL{0%{translate:-70vw 0;opacity:0}60%{translate:3% 0;opacity:1}100%{translate:0 0}}
+@keyframes cutinR{0%{translate:70vw 0;opacity:0}60%{translate:-3% 0;opacity:1}100%{translate:0 0}}
+@keyframes cellpop{0%{scale:.7}60%{scale:1.16}100%{scale:1}}
+@keyframes buzzpulse{50%{scale:1.07}}
+@keyframes blink2{50%{opacity:.4}}
+@keyframes winbounce{from{translate:0 0}to{translate:0 -10px}}
+
+.btn{border-width:4px;border-radius:16px;font-weight:900;box-shadow:0 5px 0 var(--shadow)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--shadow)}
+.btn.primary{background:var(--hi);color:var(--hi-on)}
+.btn.quiet{box-shadow:none;border-width:3px;background:var(--card)}
+.tag{border-width:3px;background:var(--card)}
+
+.setup-head h1{font-size:clamp(2.1rem,6vw,4rem);line-height:1.2;color:var(--card);text-shadow:var(--outline)}
+.setup-head p{color:var(--ink)}
+.lang{border-width:4px}
+.namein{border-width:5px;border-radius:20px;box-shadow:8px 8px 0 var(--shadow)}
+.vs{color:var(--card);text-shadow:var(--outline)}
+.startrow .note{color:var(--ink)}
+fieldset{border-width:4px;border-radius:20px;box-shadow:6px 6px 0 var(--shadow)}
+legend{background:var(--hi);border:3px solid var(--ink);border-radius:999px;padding:.05em .9em;font-size:1.05rem;text-transform:none}
+
+.bar{background:transparent;border-bottom:0;padding:12px 20px 0}
+#qcount{background:var(--card);border:4px solid var(--ink);border-radius:999px;padding:.1em .9em;font-size:1.05rem}
+.arena{gap:22px;padding:14px 24px 18px;transition:filter .25s}
+#game.fx-dim .arena{filter:saturate(.15) brightness(.96)}
+.team{gap:18px;align-items:center;justify-content:space-between}
+.team-card{width:100%;max-height:360px;border-width:5px;border-radius:20px;transition:translate .25s,rotate .25s,scale .2s,filter .25s,box-shadow .15s}
+.team-card[data-team="0"]{background:var(--a);color:var(--a-on);transform:skewX(-5deg)}
+.team-card[data-team="1"]{background:var(--b);color:var(--b-on);transform:skewX(5deg)}
+.team-card[data-team="0"]>*{transform:skewX(5deg)}
+.team-card[data-team="1"]>*{transform:skewX(-5deg)}
+.team-card[data-team] .tname{color:inherit;font-family:var(--font-display);font-weight:400;text-transform:none}
+.team-card[data-team] .tscore{color:var(--card);text-shadow:var(--outline)}
+.team-card.is-active{box-shadow:10px 10px 0 var(--shadow);scale:1.04}
+.team-card.is-out{opacity:1;filter:grayscale(.75);rotate:3deg;translate:0 8px}
+.team-card .tdelta.plus,.team-card .tdelta.minus{background:var(--hi);color:var(--hi-on);border:3px solid var(--ink);border-radius:999px;padding:0 .6em;font-size:1.3rem}
+.buzz{width:min(168px,100%);aspect-ratio:1;min-height:0;flex:none;border-width:6px;border-radius:50%;box-shadow:0 10px 0 var(--shadow);opacity:1;text-transform:none}
+.buzz[data-team="0"],.buzz[data-team="1"]{background:var(--card);color:var(--ink)}
+.buzz:active{transform:translateY(8px);box-shadow:0 2px 0 var(--shadow)}
+.buzz.is-live{background:var(--hi);animation:buzzpulse .7s ease-in-out infinite}
+.buzz.is-holding[data-team="0"]{background:var(--a);color:var(--a-on)}
+.buzz.is-holding[data-team="1"]{background:var(--b);color:var(--b-on)}
+.buzz.is-locked{background:var(--card);color:var(--bad);border-style:dashed;animation:none}
+
+.stage{overflow-x:hidden;padding:6px 12px 10px 6px}
+.status{border:0;border-left:18px solid var(--ink);border-right:18px solid var(--ink);border-radius:0;transform:skewX(-10deg);padding:.15em 1.6em;text-transform:none;font-size:clamp(1.25rem,2.4vw,2rem)}
+.status[data-tone="neutral"]{background:var(--card);color:var(--ink)}
+.status[data-tone="t0"]{background:var(--ink);color:var(--hi);border-color:var(--a)}
+.status[data-tone="t1"]{background:var(--ink);color:var(--hi);border-color:var(--b)}
+.status.fx-pop{animation:pop .35s cubic-bezier(.2,1.5,.4,1)}
+.status.fx-cutin-0{animation:cutinL .45s cubic-bezier(.2,1.3,.4,1)}
+.status.fx-cutin-1{animation:cutinR .45s cubic-bezier(.2,1.3,.4,1)}
+.timer .track{height:22px;border-width:4px}
+.timer i{background:var(--hi)}
+.timer b{font-family:var(--font-display);font-size:1.9rem;color:var(--card);text-shadow:var(--outline)}
+.timer.hurry i{background:var(--bad);animation:blink2 .3s steps(1) infinite}
+.qcard{border-width:5px;border-radius:24px;box-shadow:8px 8px 0 var(--shadow)}
+.prompt{font-family:var(--font-body);font-weight:900}
+.cell{border-width:4px;border-radius:14px;box-shadow:3px 3px 0 var(--shadow);background:#fff;font-family:var(--font-display)}
+.cell.blank{border:3px dashed #9A7458;box-shadow:none;background:transparent}
+.cell.hl{background:var(--hi);border:4px solid var(--ink);box-shadow:3px 3px 0 var(--shadow);animation:cellpop .4s cubic-bezier(.2,1.6,.4,1) backwards}
+.boxrule{color:var(--ink);font-weight:700}
+.choice{border-width:4px;border-radius:16px;background:#fff;font-family:var(--font-body);font-weight:900}
+.choices.is-live .choice:not(:disabled){box-shadow:0 5px 0 var(--shadow)}
+.choices.is-live .choice:not(:disabled):active{transform:translateY(4px);box-shadow:0 1px 0 var(--shadow)}
+.choice.is-correct{background:var(--good);color:#fff;animation:cellpop .4s cubic-bezier(.2,1.6,.4,1)}
+.placeholder{background:rgba(255,248,234,.65);color:var(--ink);border-color:var(--ink)}
+.entry{border-width:4px;border-radius:18px;background:#fff;font-family:var(--font-display)}
+.keypad button{border-width:3px;border-radius:14px;background:#fff;box-shadow:0 4px 0 var(--shadow);font-family:var(--font-display);font-weight:400}
+.keypad button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--shadow);background:var(--hi)}
+.keypad .go{background:var(--a);color:var(--a-on);font-family:var(--font-body);font-weight:900}
+.reveal{border:5px solid var(--ink);border-radius:20px;box-shadow:6px 6px 0 var(--shadow)}
+.count{color:var(--card);text-shadow:var(--outline)}
+.count.fx-pop{animation:pop .3s cubic-bezier(.2,1.5,.4,1)}
+
+#over .kicker{color:var(--ink)}
+#over h1[data-win],#over h1{color:var(--card);text-shadow:var(--outline);animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
+.fin{border-width:5px;border-radius:20px;box-shadow:8px 8px 0 var(--shadow)}
+.fin.t0{transform:skewX(-5deg)} .fin.t1{transform:skewX(5deg)}
+.fin b{color:var(--card);text-shadow:var(--outline)}
+.fin.win{scale:1.1;animation:winbounce .7s ease-in-out infinite alternate}
+.logwrap{border-width:4px;border-radius:20px}
+
+.buzz{font-size:clamp(1.05rem,1.7vw,1.5rem);line-height:1.15;padding:0 12px;text-align:center}
+.buzz kbd{font-size:.75em}
+.team-card .tscore{font-size:clamp(3.2rem,7.5vw,7.5rem)}
+.timer b{color:var(--ink);text-shadow:none}
+.math{font-family:inherit}
+.math i{font-family:var(--font-math);font-weight:600}
+.final{gap:36px}
+.cubewrap{position:relative}
+#cubeCanvas{display:block;width:100%;height:min(40vh,380px);touch-action:none;cursor:grab}
+#cubeCanvas:active{cursor:grabbing}
+#spinBtn{position:absolute;right:0;top:0;font-size:.8rem;padding:.2em .7em}
+.topview{background:var(--card);border:5px solid var(--ink);border-radius:20px;box-shadow:6px 6px 0 var(--shadow);padding:12px 16px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.topview p{font-size:.9rem;font-weight:900;text-align:center}
+.topview table{width:auto;border-collapse:separate;border-spacing:4px;font-family:var(--font-display)}
+.topview td{width:2em;height:2em;padding:0;text-align:center;border:3px solid var(--ink);border-radius:8px;background:#fff;font-size:1rem}
+.topview td.z{border-style:dashed;border-color:#9A7458;background:transparent;color:var(--ink-soft)}
+.topview th{padding:0 0 0 .5em;border:0;font-size:1rem;color:var(--b-ink);text-transform:none;letter-spacing:0;text-align:left}
+.topview .sum{font-family:var(--font-display);font-weight:400;font-size:1rem}
+.topview .sum b{color:var(--good);font-size:1.3em}
+.pgrid{display:grid;grid-template-columns:repeat(var(--cols),auto);gap:8px;justify-content:center}
+.pcard{height:min(9.4vh,96px);aspect-ratio:5/7;box-sizing:border-box;border:3px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);box-shadow:2px 3px 0 var(--shadow);
+  display:inline-flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-display);line-height:1.05;padding:0;position:relative;transition:translate .12s}
+.pcard .pr{font-size:clamp(.95rem,3vh,1.7rem)} .pcard .ps{font-size:clamp(.95rem,2.8vh,1.6rem)}
+.qcard.poker .prompt{font-size:clamp(1rem,1.5vw,1.3rem);padding:0}
+.qcard.poker{gap:8px}
+.qcard.poker .pgrid{margin-top:8px}
+.pcard.red{color:var(--b)}
+.pcard.down{background-color:var(--a);background-image:repeating-linear-gradient(45deg,rgba(255,248,234,.6) 0 3px,transparent 3px 10px),repeating-linear-gradient(-45deg,rgba(255,248,234,.6) 0 3px,transparent 3px 10px)}
+button.pcard:not(:disabled){cursor:pointer}
+button.pcard.down:not(:disabled):hover{translate:0 -4px}
+.pcard.sel{translate:0 -8px;box-shadow:0 0 0 5px var(--hi),2px 3px 0 6px var(--shadow)}
+.pcard.pick0::before,.pcard.pick1::after{content:"";position:absolute;top:-10px;width:20px;height:20px;box-sizing:border-box;border-radius:50%;border:3px solid var(--ink)}
+.pcard.pick0::before{left:-10px;background:var(--a)}
+.pcard.pick1::after{right:-10px;background:var(--b)}
+.pokerside .reveal{flex-direction:column;align-items:stretch;flex-wrap:nowrap}
+.duelrow{font-size:.95rem;font-weight:700;padding:2px 6px}
+.duelrow.won{background:var(--hi);border-radius:8px;font-weight:900}
+.pcard.hl{background:var(--hi);translate:0 -6px}
+.pcard.fx-flip{animation:cardflip .38s cubic-bezier(.3,1.3,.5,1) backwards}
+@keyframes cardflip{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+.pokerside{gap:10px}
+.commun{background:var(--card);border:4px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--shadow);padding:8px 12px 12px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.commun p,.hands p{font-size:.85rem;font-weight:900}
+.communrow{display:flex;gap:8px}
+.hands{background:var(--card);border:4px solid var(--ink);border-radius:18px;padding:8px 12px;font-size:.78rem;line-height:1.45}
+.hands ol{margin:4px 0 0;padding:0 0 0 1.6em;columns:2;column-gap:22px}
+.hands li.on{background:var(--hi);border-radius:6px;font-weight:900;padding:0 .3em}
+.pokerside .reveal{padding:8px 12px;gap:4px 12px}
+.pokerside .reveal .ans{font-family:var(--font-body);font-weight:900;font-size:1.05rem}
+.roundcard{align-items:center;text-align:center;gap:16px;padding:30px 26px 34px;margin:auto 0}
+.roundcard.fx-pop{animation:pop .4s cubic-bezier(.2,1.5,.4,1)}
+.roundcard .rno{font-family:var(--font-display);font-size:clamp(.95rem,1.6vw,1.3rem);background:var(--hi);border:3px solid var(--ink);border-radius:999px;padding:.1em 1em}
+.roundcard h2{font-family:var(--font-display);font-weight:400;font-size:clamp(2.2rem,5vw,4rem);line-height:1.15}
+.roundcard p{max-width:32em;font-size:clamp(1rem,1.5vw,1.25rem)}
+/* ---- Secret Code ---- */
+.arena.wide-stage{grid-template-columns:minmax(140px,15vw) minmax(0,1fr) minmax(140px,15vw);gap:16px}
+.arena.wide-stage .stage{gap:10px}
+.split.secret-split{grid-template-columns:minmax(0,1.12fr) minmax(320px,0.88fr);gap:14px;align-items:start}
+.sc-main{display:flex;flex-direction:column;gap:8px;min-width:0}
+.qcard.secret{gap:8px;padding:10px 14px 12px}
+.qcard.secret .qmeta{font-size:.84rem;flex-wrap:nowrap;gap:8px}
+.qcard.secret .sc-qtitle{font-weight:900;color:var(--ink);font-size:clamp(.86rem,1.08vw,1.02rem);flex:1;min-width:0}
+.qcard.secret .qmeta>span:last-child{flex:none;white-space:nowrap}
+.sc-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;width:min(100%,calc(6 * 9.2vh + 5 * 7px));margin:0 auto}
+.sc-card{
+  aspect-ratio:1/1.05;border:3px solid var(--ink);border-radius:11px;background:#fff;color:var(--ink);
+  box-shadow:2px 3px 0 var(--shadow);position:relative;padding:0;display:block;container-type:inline-size;overflow:hidden;
+  transition:translate .12s,opacity .2s,box-shadow .12s;
+}
+button.sc-card:not(:disabled){cursor:pointer}
+button.sc-card:not(:disabled):hover{translate:0 -3px}
+.sc-card .sc-l{
+  position:absolute;left:5cqw;top:4cqw;width:39cqw;height:39cqw;border-radius:50%;
+  background:var(--b);color:#fff;font-family:var(--font-display);font-size:23cqw;
+  display:grid;place-items:center;line-height:1;border:1.5px solid var(--ink);
+}
+.sc-card .sc-s{position:absolute;left:50%;top:57%;width:52cqw;height:52cqw;transform:translate(-50%,-50%);display:block}
+.sc-card .sc-n{position:absolute;right:6cqw;bottom:3cqw;font-family:var(--font-display);font-size:23cqw;line-height:1;font-variant-numeric:tabular-nums}
+.sc-card.sel{translate:0 -4px;background:var(--hi);box-shadow:0 0 0 3px var(--a),2px 3px 0 3px var(--shadow)}
+.sc-card.hl{background:var(--hi);scale:1.06;z-index:2;box-shadow:0 0 0 3px var(--good),3px 4px 0 3px var(--shadow);animation:cellpop .4s cubic-bezier(.2,1.6,.4,1) backwards}
+.sc-card.dim{opacity:.38}
+.sc-card:disabled{color:var(--ink);cursor:default}
+.secretside{max-width:none;min-width:0;gap:10px}
+.sc-counts{background:var(--card);border:3px solid var(--ink);border-radius:14px;padding:6px 10px;display:flex;flex-wrap:wrap;gap:5px 12px;align-items:center;justify-content:center}
+.sc-counts .sc-crow{display:inline-flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:center}
+.sc-counts .sc-badge{display:inline-flex;align-items:center;gap:3px;border:2px solid var(--ink);border-radius:999px;padding:1px 7px;background:#fff;font-size:.86rem;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.25}
+.sc-counts .sc-sw{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--ink);display:inline-block;flex:none}
+.sc-counts svg{width:15px;height:15px;display:block;flex:none}
+.sc-clues{background:var(--card);border:4px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--shadow);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.sc-clues h3{font-family:var(--font-display);font-weight:400;font-size:clamp(1rem,1.3vw,1.2rem)}
+.sc-clues ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.sc-clues li{display:flex;gap:10px;align-items:flex-start;background:#fff;border:3px solid var(--ink);border-radius:13px;padding:8px 11px;font-size:clamp(1.08rem,1.48vw,1.42rem);font-weight:900;line-height:1.32}
+.sc-clues li.ok{background:#EAF8F0;border-color:var(--good)}
+.sc-clues .sc-ci{flex:none;width:1.45em;height:1.45em;border-radius:50%;background:var(--ink);color:var(--paper);font-family:var(--font-display);font-size:.82em;display:grid;place-items:center;margin-top:2px}
+.sc-clues li.ok .sc-ci{background:var(--good);color:#fff}
+.sc-clues .sc-proof{display:block;font-size:.78em;color:var(--good);font-weight:900;margin-top:3px}
+.sc-bar{background:var(--card);border:4px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--shadow);padding:8px 12px;display:flex;flex-direction:column;gap:6px}
+.sc-bar-top{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap}
+.sc-slots{display:grid;grid-template-columns:repeat(4,minmax(46px,min(62px,6.4vh)));gap:6px}
+.sc-slot{aspect-ratio:1/1.05;border:2.5px dashed #9A7458;border-radius:10px;display:grid;place-items:center;color:var(--ink-soft);font-family:var(--font-display);font-size:1rem;background:rgba(255,248,234,.55)}
+.sc-slot.filled{border:0;padding:0;background:transparent}
+.sc-slot.filled .sc-card{width:100%;height:100%}
+.sc-actions{display:flex;flex-direction:column;gap:5px;min-width:104px}
+.sc-actions .btn{padding:.34em .75em;font-size:.9rem}
+.sc-tried{font-size:.9rem;color:var(--b-ink);font-weight:900;text-align:center}
+.sc-bar .boxrule{font-size:.84rem;text-align:center}
+.secretside .reveal{padding:9px 14px;gap:4px 16px}
+.secretside .reveal .ans{font-size:clamp(1.1rem,1.65vw,1.45rem)}
+@media (max-width:1100px){
+  .split.secret-split{grid-template-columns:minmax(0,1fr) minmax(260px,0.92fr);gap:10px}
+  .sc-grid{gap:5px}
+}
+@media (max-width:860px){
+  .arena.wide-stage{grid-template-columns:1fr 1fr}
+  .split.secret-split{grid-template-columns:1fr}
+  .sc-grid{width:100%}
+}
+@media (max-width:860px){
+  .team-card[data-team="0"],.team-card[data-team="1"]{transform:none;max-height:none}
+  .team-card[data-team="0"]>*,.team-card[data-team="1"]>*{transform:none}
+  .team-card.is-active{scale:1;box-shadow:5px 5px 0 var(--shadow)}
+  .team-card.is-out{rotate:0deg;translate:0 0}
+  .team-card[data-team] .tscore{text-shadow:2px 2px 0 var(--ink),-1px -1px 0 var(--ink),1px -1px 0 var(--ink),-1px 1px 0 var(--ink)}
+  .buzz{width:100%;aspect-ratio:auto;min-height:76px;border-radius:22px;border-width:5px;box-shadow:0 6px 0 var(--shadow)}
+  .arena{padding:10px 16px 16px;gap:12px}
+  .hostrow{position:static}
+  #cubeCanvas{height:300px}
+  .sc-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+  .secretside{max-width:none;min-width:0}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><div class="speedlines"></div></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<!-- ============ SETUP ============ -->
+<main id="setup" class="screen">
+  <header class="setup-head">
+    <div>
+      <h1 data-i18n="title">1v1 Maths Buzzer</h1>
+      <p data-i18n="tagline"></p>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+    </div>
+  </header>
+
+  <section class="versus" aria-label="Teams">
+    <input id="name0" class="namein t0" maxlength="16" autocomplete="off" aria-label="Left team name">
+    <span class="vs">VS</span>
+    <input id="name1" class="namein t1" maxlength="16" autocomplete="off" aria-label="Right team name">
+  </section>
+
+  <div class="startrow">
+    <button type="button" class="btn primary" id="startBtn" data-i18n="start">Start match</button>
+    <p class="note" id="startNote"></p>
+  </div>
+
+  <form id="settingsForm" class="panels" autocomplete="off">
+    <fieldset>
+      <legend data-i18n="rules">Match rules</legend>
+      <label class="check"><input type="radio" name="winMode" id="winQ" value="questions"><span data-i18n="winQuestions"></span></label>
+      <div class="row"><label for="questionCount" data-i18n="questionCount"></label><input type="number" id="questionCount" min="1" max="200" step="1"></div>
+      <label class="check"><input type="radio" name="winMode" id="winT" value="target"><span data-i18n="winTarget"></span></label>
+      <div class="row"><label for="targetScore" data-i18n="targetScore"></label><input type="number" id="targetScore" min="1" max="9999" step="1"></div>
+      <label class="check"><input type="checkbox" id="suddenDeath"><span data-i18n="suddenDeath"></span></label>
+    </fieldset>
+
+    <fieldset>
+      <legend data-i18n="timing">Timing</legend>
+      <div class="row"><label for="readDelay" data-i18n="readDelay"></label><input type="number" id="readDelay" min="0" max="30" step="0.5"></div>
+      <div class="row"><label for="buzzTime" data-i18n="buzzTime"></label><input type="number" id="buzzTime" min="3" max="300" step="1"></div>
+      <div class="row"><label for="answerTime" data-i18n="answerTime"></label><input type="number" id="answerTime" min="3" max="300" step="1"></div>
+      <div class="row"><label for="stealTime" data-i18n="stealTime"></label><input type="number" id="stealTime" min="3" max="300" step="1"></div>
+      <div class="row"><label for="falseStartLock" data-i18n="falseStartLock"></label><input type="number" id="falseStartLock" min="0" max="10" step="0.5"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend data-i18n="scoring">Scoring</legend>
+      <div class="row"><label for="pointsCorrect" data-i18n="pointsCorrect"></label><input type="number" id="pointsCorrect" min="1" max="1000" step="1"></div>
+      <div class="row"><label for="pointsSteal" data-i18n="pointsSteal"></label><input type="number" id="pointsSteal" min="0" max="1000" step="1"></div>
+      <div class="row"><label for="wrongPenalty" data-i18n="wrongPenalty"></label><input type="number" id="wrongPenalty" min="0" max="1000" step="1"></div>
+      <label class="check"><input type="checkbox" id="steal"><span data-i18n="optSteal"></span></label>
+    </fieldset>
+
+    <fieldset>
+      <legend data-i18n="options">Options</legend>
+      <label class="check"><input type="checkbox" id="shuffleQuestions"><span data-i18n="optShuffleQ"></span></label>
+      <label class="check"><input type="checkbox" id="shuffleChoices"><span data-i18n="optShuffleC"></span></label>
+      <label class="check"><input type="checkbox" id="hideChoices"><span data-i18n="optHide"></span></label>
+      <label class="check"><input type="checkbox" id="sound"><span data-i18n="optSound"></span></label>
+      <p class="keys" data-i18n="keysHelp"></p>
+    </fieldset>
+
+    <fieldset class="wide">
+      <legend data-i18n="bank">Questions</legend>
+      <div class="row"><label for="order" data-i18n="orderLabel"></label>
+        <select id="order"><option value="rounds" data-i18n="orderRoundsOpt"></option><option value="alternate" data-i18n="orderTurnsOpt"></option></select></div>
+      <label class="check"><input type="checkbox" id="srcBox"><span data-i18n="srcBox"></span></label>
+      <div class="row sub"><label for="boxLevel" data-i18n="boxLevel"></label>
+        <select id="boxLevel">
+          <option value="ramp" data-i18n="lvRamp"></option><option value="1" data-i18n="lv1"></option><option value="2" data-i18n="lv2"></option>
+          <option value="3" data-i18n="lv3"></option><option value="4" data-i18n="lv4"></option>
+        </select></div>
+      <label class="check"><input type="checkbox" id="srcCubes"><span data-i18n="srcCubes"></span></label>
+      <div class="row sub"><label for="cubeLevel" data-i18n="cubeLevel"></label>
+        <select id="cubeLevel">
+          <option value="ramp" data-i18n="lvRamp"></option><option value="1" data-i18n="cv1"></option><option value="2" data-i18n="cv2"></option>
+          <option value="3" data-i18n="cv3"></option><option value="4" data-i18n="cv4"></option>
+        </select></div>
+      <div class="row sub"><label for="boxTime" data-i18n="boxTime"></label><input type="number" id="boxTime" min="5" max="600" step="5"></div>
+      <label class="check"><input type="checkbox" id="srcPoker"><span data-i18n="srcPoker"></span></label>
+      <div class="row sub"><label for="pokerLevel" data-i18n="pokerLevel"></label>
+        <select id="pokerLevel">
+          <option value="ramp" data-i18n="lvRamp"></option><option value="1" data-i18n="pk1"></option><option value="2" data-i18n="pk2"></option><option value="3" data-i18n="pk3"></option>
+        </select></div>
+      <div class="row sub"><label for="pokerTime" data-i18n="pokerTime"></label><input type="number" id="pokerTime" min="5" max="120" step="5"></div>
+      <label class="check"><input type="checkbox" id="srcCode"><span data-i18n="srcCode"></span></label>
+      <div class="row sub"><label for="codeLevel" data-i18n="codeLevel"></label>
+        <select id="codeLevel">
+          <option value="ramp" data-i18n="lvRamp"></option><option value="1" data-i18n="sc1"></option><option value="2" data-i18n="sc2"></option><option value="3" data-i18n="sc3"></option>
+        </select></div>
+      <div class="row sub"><label for="codeTime" data-i18n="codeTime"></label><input type="number" id="codeTime" min="15" max="600" step="5"></div>
+      <label class="check"><input type="checkbox" id="srcBank"><span data-i18n="srcBank"></span></label>
+      <p class="bankline sub" id="bankLine"></p>
+      <div id="topicBox" class="sub" hidden>
+        <p class="keys" data-i18n="topicsHelp"></p>
+        <div class="chips" id="topicChips"></div>
+      </div>
+      <details id="importBox" class="sub">
+        <summary data-i18n="importTitle">Import questions (JSON)</summary>
+        <textarea id="importText" spellcheck="false" aria-label="Question JSON"></textarea>
+        <div class="bank-actions">
+          <button type="button" class="btn quiet" id="importBtn" data-i18n="importLoad"></button>
+          <label class="btn quiet" for="importFile" data-i18n="importFile"></label>
+          <input type="file" id="importFile" accept=".json,application/json" hidden>
+          <button type="button" class="btn quiet" id="copyTpl" data-i18n="copyTemplate"></button>
+          <button type="button" class="btn quiet" id="useDemo" data-i18n="useDemo"></button>
+        </div>
+        <p class="msg" id="importMsg" role="status"></p>
+      </details>
+    </fieldset>
+  </form>
+</main>
+
+<!-- ============ GAME ============ -->
+<main id="game" class="screen" hidden>
+  <header class="bar">
+    <div class="bar-l"><span id="qcount"></span><span class="tag" id="modeTag"></span></div>
+    <div class="bar-r">
+      <button type="button" class="btn quiet" id="pauseBtn"></button>
+      <button type="button" class="btn quiet" id="soundBtn"></button>
+      <button type="button" class="btn quiet" id="fullBtn" data-i18n="fullscreen"></button>
+      <button type="button" class="btn quiet" id="quitBtn"></button>
+    </div>
+  </header>
+  <div class="arena">
+    <aside class="team">
+      <div class="team-card" data-team="0">
+        <span class="tname"></span><span class="tscore">0</span><span class="tdelta"></span>
+        <span class="tprog" hidden><i></i></span>
+        <span class="tadj"><button type="button" data-adj="-1" aria-label="Take points away">−</button><button type="button" data-adj="1" aria-label="Add points">+</button></span>
+      </div>
+      <button type="button" class="buzz" data-team="0"><span class="blabel"></span><kbd>A</kbd></button>
+    </aside>
+    <section class="stage" id="stage" aria-live="polite"></section>
+    <aside class="team">
+      <div class="team-card" data-team="1">
+        <span class="tname"></span><span class="tscore">0</span><span class="tdelta"></span>
+        <span class="tprog" hidden><i></i></span>
+        <span class="tadj"><button type="button" data-adj="-1" aria-label="Take points away">−</button><button type="button" data-adj="1" aria-label="Add points">+</button></span>
+      </div>
+      <button type="button" class="buzz" data-team="1"><span class="blabel"></span><kbd>L</kbd></button>
+    </aside>
+  </div>
+</main>
+
+<!-- ============ RESULT ============ -->
+<main id="over" class="screen" hidden>
+  <p class="kicker" data-i18n="finalScore">Final score</p>
+  <h1 id="overHead"></h1>
+  <div class="final">
+    <div class="fin t0"><span id="fin0n"></span><b id="fin0s">0</b></div>
+    <div class="fin t1"><span id="fin1n"></span><b id="fin1s">0</b></div>
+  </div>
+  <div class="over-actions">
+    <button type="button" class="btn primary" id="againBtn" data-i18n="again"></button>
+    <button type="button" class="btn" id="backBtn" data-i18n="backSetup"></button>
+  </div>
+  <div class="logwrap"><table id="logTable"></table></div>
+</main>
+
+<script>
+/*<pure>*/
+/* ==========================================================================
+   1. CONFIG  ·  defaults, key map, demo bank, text
+   ========================================================================== */
+const DEFAULTS = {
+  lang: 'en', teamNames: ['', ''],
+  winMode: 'questions', questionCount: 10, targetScore: 50, suddenDeath: true,
+  readDelay: 2, buzzTime: 20, answerTime: 12, stealTime: 8, falseStartLock: 1.5,
+  pointsCorrect: 10, pointsSteal: 5, wrongPenalty: 5, steal: true,
+  shuffleQuestions: true, shuffleChoices: true, hideChoices: false, sound: true,
+  topics: [],
+  sources: { boxsum: true, cubes: true, poker: true, secretcode: true, bank: false }, boxLevel: 'ramp', cubeLevel: 'ramp', boxTime: 60, pokerLevel: 'ramp', pokerTime: 20, codeLevel: 'ramp', codeTime: 90, order: 'rounds'
+};
+const FIXED = { countdown: 3, inputGrace: 350, revealGrace: 600 };
+const KEYS = { buzz: ['a', 'l'], pause: 'p', mute: 'm', fullscreen: 'f' };
+
+/* Placeholder questions so the game is playable before the real bank arrives. */
+const DEMO_BANK = {
+  title: 'Demo set',
+  questions: [
+    { id: 'd01', type: 'mc', topic: 'Algebra', prompt: { en: 'Solve $3x + 5 = 20$.', zh: '解方程 $3x + 5 = 20$。' }, choices: ['$x = 3$', '$x = 5$', '$x = 15$', '$x = \\frac{25}{3}$'], answer: 'B', explain: '$3x = 15$, so $x = 5$.' },
+    { id: 'd02', type: 'num', topic: 'Number', prompt: '$7 \\times 8 - 6 = \\ ?$', answer: 50 },
+    { id: 'd03', type: 'mc', topic: 'Number', prompt: '$\\frac{1}{2} + \\frac{1}{3} = \\ ?$', choices: ['$\\frac{2}{5}$', '$\\frac{5}{6}$', '$\\frac{1}{6}$', '$\\frac{2}{6}$'], answer: 'B', explain: '$\\frac{3}{6} + \\frac{2}{6} = \\frac{5}{6}$' },
+    { id: 'd04', type: 'num', topic: 'Number', prompt: '$\\sqrt{144} = \\ ?$', answer: 12 },
+    { id: 'd05', type: 'mc', topic: 'Geometry', prompt: { en: 'What is the sum of the interior angles of a triangle?', zh: '三角形的內角和是多少？' }, choices: ['$90^\\circ$', '$180^\\circ$', '$270^\\circ$', '$360^\\circ$'], answer: 'B' },
+    { id: 'd06', type: 'num', topic: 'Number', prompt: '$(-3)^2 + 4 = \\ ?$', answer: 13 },
+    { id: 'd07', type: 'mc', topic: 'Number', prompt: { en: 'Which of these is a prime number?', zh: '以下哪一個是質數？' }, choices: ['21', '27', '29', '33'], answer: '29' },
+    { id: 'd08', type: 'num', topic: 'Number', prompt: { en: 'What is $15\\%$ of $80$?', zh: '$80$ 的 $15\\%$ 是多少？' }, answer: 12 },
+    { id: 'd09', type: 'mc', topic: 'Algebra', prompt: { en: 'Simplify $2a + 3a - a$.', zh: '化簡 $2a + 3a - a$。' }, choices: ['$4a$', '$5a$', '$6a$', '$4a^2$'], answer: 'A' },
+    { id: 'd10', type: 'num', topic: 'Algebra', prompt: { en: 'Solve $\\frac{x}{4} = 2.5$. $x = \\ ?$', zh: '解 $\\frac{x}{4} = 2.5$，$x = \\ ?$' }, answer: 10 },
+    { id: 'd11', type: 'num', topic: 'Number', prompt: { en: '$\\frac{3}{4} - \\frac{1}{2} = \\ ?$ (give a fraction)', zh: '$\\frac{3}{4} - \\frac{1}{2} = \\ ?$（以分數作答）' }, answer: '1/4' },
+    { id: 'd12', type: 'mc', topic: 'Geometry', prompt: { en: 'A rectangle is 6 cm long and 4 cm wide. What is its area?', zh: '長方形長 6 cm、闊 4 cm，面積是多少？' }, choices: ['10 cm$^2$', '20 cm$^2$', '24 cm$^2$', '48 cm$^2$'], answer: 'C' },
+    { id: 'd13', type: 'mc', topic: 'Number', prompt: '$2^5 = \\ ?$', choices: ['10', '16', '25', '32'], answer: '32' },
+    { id: 'd14', type: 'num', topic: 'Data', prompt: { en: 'What is the mean of 4, 7 and 10?', zh: '4、7、10 的平均數是多少？' }, answer: 7 }
+  ]
+};
+
+/* ==========================================================================
+   2. UTILITIES
+   ========================================================================== */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (s, v = {}) => String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
+const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+function shuffled(list, rng = Math.random) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+/* Any text field may be a plain string or {en, zh}. */
+const pickLang = (text, lang) => (text && typeof text === 'object') ? (text[lang] ?? text.en ?? text.zh ?? '') : (text ?? '');
+const LABELS = 'ABCDEF';
+
+/* ==========================================================================
+   3. MATH TEXT  ·  light renderer for $...$ (fractions, powers, roots, symbols).
+      Swap renderText for KaTeX later if the real questions need more.
+   ========================================================================== */
+const SYMBOLS = { times: '×', div: '÷', cdot: '·', pm: '±', le: '≤', leq: '≤', ge: '≥', geq: '≥', ne: '≠', neq: '≠', approx: '≈',
+  pi: 'π', theta: 'θ', alpha: 'α', beta: 'β', angle: '∠', triangle: '△', degree: '°', circ: '°', infty: '∞', parallel: '∥', perp: '⊥',
+  quad: ' ', ' ': ' ', ',': ' ', '%': '%', '$': '$', left: '', right: '', dots: '…', ldots: '…' };
+function mathHtml(src) {
+  let i = 0;
+  const skip = () => { while (src[i] === ' ') i++; };
+  function atom() {
+    const c = src[i];
+    if (c === undefined) return '';
+    if (c === '{') { i++; const h = seq('}'); i++; return h; }
+    if (c === '\\') {
+      i++; let name = '';
+      if (/[a-zA-Z]/.test(src[i] || '')) { while (i < src.length && /[a-zA-Z]/.test(src[i])) name += src[i++]; }
+      else name = src[i++] || '';
+      if (name === 'frac') { skip(); const a = atom(); skip(); const b = atom(); return '<span class="frac"><span class="n">' + a + '</span><span class="d">' + b + '</span></span>'; }
+      if (name === 'sqrt') {
+        let idx = ''; if (src[i] === '[') { i++; idx = seq(']'); i++; }
+        skip(); const b = atom();
+        return '<span class="sqrt">' + (idx ? '<sup class="ri">' + idx + '</sup>' : '') + '<span class="rad">√</span><span class="rb">' + b + '</span></span>';
+      }
+      if (name === 'text' || name === 'mathrm') {
+        if (src[i] !== '{') return '';
+        i++; let t = ''; while (i < src.length && src[i] !== '}') t += src[i++]; i++;
+        return '<span class="up">' + esc(t) + '</span>';
+      }
+      return name in SYMBOLS ? SYMBOLS[name] : esc(name);
+    }
+    i++;
+    if (/[a-zA-Z]/.test(c)) return '<i>' + c + '</i>';
+    if (c === '-') return '−';
+    if (c === '*') return '×';
+    return esc(c);
+  }
+  function seq(end) {
+    let h = '';
+    while (i < src.length && src[i] !== end) {
+      const c = src[i];
+      if (c === '^' || c === '_') { i++; const a = atom(); h += a === '°' ? '°' : (c === '^' ? '<sup>' + a + '</sup>' : '<sub>' + a + '</sub>'); }
+      else h += atom();
+    }
+    return h;
+  }
+  return seq(undefined);
+}
+function renderText(src) {
+  return String(src ?? '').split(/(\$[^$]*\$)/).map(part =>
+    (part.length > 1 && part[0] === '$' && part[part.length - 1] === '$')
+      ? '<span class="math">' + mathHtml(part.slice(1, -1)) + '</span>'
+      : esc(part).replace(/\n/g, '<br>')).join('');
+}
+
+/* ==========================================================================
+   4. QUESTION TYPES  ·  registry. Add a type = add one entry here + one renderer in the UI.
+   ========================================================================== */
+function parseNum(input) {
+  const s = String(input ?? '').trim().replace(/[−–]/g, '-').replace(/\s+/g, '');
+  const m = /^(-?(?:\d+\.?\d*|\.\d+))(?:\/(\d+\.?\d*|\.\d+))?$/.exec(s);
+  if (!m) return NaN;
+  const n = Number(m[1]);
+  if (m[2] === undefined) return n;
+  const d = Number(m[2]);
+  return d === 0 ? NaN : n / d;
+}
+function isLowestTerms(input) {
+  const m = /^-?(\d+)\/(\d+)$/.exec(String(input).trim().replace(/[−–]/g, '-'));
+  if (!m) return true;
+  let a = Number(m[1]), b = Number(m[2]);
+  while (b) { [a, b] = [b, a % b]; }
+  return a === 1;
+}
+const QuestionTypes = {
+  mc: {
+    input: 'choice',
+    normalise(raw, q) {
+      if (!Array.isArray(raw.choices) || raw.choices.length < 2 || raw.choices.length > 6) throw new Error('"choices" must list 2 to 6 options');
+      const texts = raw.choices;
+      const ans = raw.answer;
+      let key = -1;
+      if (typeof ans === 'string') {
+        key = texts.findIndex(t => typeof t === 'string' && t === ans);
+        if (key < 0 && /^[A-Fa-f]$/.test(ans.trim())) key = LABELS.indexOf(ans.trim().toUpperCase());
+      }
+      if (key < 0 || key >= texts.length) throw new Error('"answer" must be a letter (A, B, ...) or the exact text of one choice');
+      q.choices = texts.map((text, k) => ({ key: k, text }));
+      q.answer = key;
+      q.shuffle = raw.shuffle !== false;
+      return q;
+    },
+    check: (q, value) => value === q.answer,
+    answerLabel(q) { const i = q.choices.findIndex(c => c.key === q.answer); return { label: LABELS[i], text: q.choices[i].text }; },
+    valueLabel(q, value) { const i = q.choices.findIndex(c => c.key === value); return i < 0 ? null : { label: LABELS[i], text: q.choices[i].text }; }
+  },
+  num: {
+    input: 'number',
+    normalise(raw, q) {
+      if (raw.answer === undefined || raw.answer === null || !Number.isFinite(parseNum(raw.answer))) throw new Error('"answer" must be a number, decimal or fraction such as "3/4"');
+      q.answer = String(raw.answer);
+      q.accept = (raw.accept || []).map(String);
+      q.accept.forEach(a => { if (!Number.isFinite(parseNum(a))) throw new Error('"accept" contains a value that is not a number: ' + a); });
+      q.tolerance = Number(raw.tolerance) || 0;
+      q.unit = raw.unit || '';
+      q.simplest = !!raw.simplest;
+      return q;
+    },
+    check(q, value) {
+      const v = parseNum(value);
+      if (!Number.isFinite(v)) return false;
+      if (q.simplest && !isLowestTerms(value)) return false;
+      return [q.answer, ...q.accept].some(a => Math.abs(parseNum(a) - v) <= q.tolerance + 1e-9);
+    },
+    answerLabel: q => ({ label: '', text: q.answer }),
+    valueLabel: (q, value) => ({ label: '', text: String(value) })
+  }
+};
+const inputOf = q => QuestionTypes[q.type].input;
+
+/* ---- Box Sum: count the rectangles whose cells add up to the target ----
+   Cell values: a number (or "1/2"), null = blank cell (counts as 0), "#" = gap (no rectangle may cover it). */
+function parseBoxGrid(raw) {
+  if (!Array.isArray(raw) || !raw.length || !raw.every(r => Array.isArray(r) && r.length && r.length === raw[0].length)) throw new Error('"grid" must be a list of rows of equal length');
+  if (raw.length > 8 || raw[0].length > 8) throw new Error('"grid" can be at most 8 by 8');
+  return raw.map(row => row.map(cell => {
+    if (cell === '#') return { gap: true, v: 0, text: '' };
+    if (cell === null || cell === '' || cell === '_') return { gap: false, v: 0, text: '' };
+    const v = parseNum(cell);
+    if (!Number.isFinite(v)) throw new Error('grid cell "' + cell + '" must be a number, null (blank) or "#" (gap)');
+    return { gap: false, v, text: String(cell) };
+  }));
+}
+/* Calls fn(r1, c1, r2, c2, sum, numbered) for every rectangle that covers no gap. */
+function eachBox(grid, fn) {
+  const R = grid.length, C = grid[0].length;
+  for (let r1 = 0; r1 < R; r1++) for (let c1 = 0; c1 < C; c1++)
+    for (let r2 = r1; r2 < R; r2++) for (let c2 = c1; c2 < C; c2++) {
+      let sum = 0, numbered = 0, ok = true;
+      for (let r = r1; r <= r2 && ok; r++) for (let c = c1; c <= c2; c++) {
+        const cell = grid[r][c];
+        if (cell.gap) { ok = false; break; }
+        sum += cell.v; if (cell.text !== '') numbered++;
+      }
+      if (ok) fn(r1, c1, r2, c2, sum, numbered);
+    }
+}
+function solveBoxSum(grid, target) {
+  const out = [];
+  eachBox(grid, (r1, c1, r2, c2, sum) => { if (Math.abs(sum - target) < 1e-9) out.push([r1, c1, r2, c2]); });
+  return out;
+}
+const BOX_LEVELS = {
+  1: { rows: 3, cols: 3, max: 5, neg: 0, blank: 0.15, gap: 0, count: [2, 5] },
+  2: { rows: 4, cols: 4, max: 6, neg: 0, blank: 0.15, gap: 0, count: [3, 7] },
+  3: { rows: 4, cols: 5, max: 7, neg: 0.25, blank: 0.12, gap: 0, count: [3, 8] },
+  4: { rows: 5, cols: 5, max: 9, neg: 0.25, blank: 0.12, gap: 0.08, count: [4, 10] }
+};
+const BOX_FALLBACK = { grid: [[2, 3, 1], [null, 4, 2], [5, 1, 3]], target: 5 };
+/* Builds a random board, then picks a target whose answer is a sensible size for the level
+   and needs at least one rectangle of two or more numbers. */
+function generateBoxSum(level, rng = Math.random, id = 'box') {
+  const lv = BOX_LEVELS[level] || BOX_LEVELS[1];
+  const int = (a, b) => a + Math.floor(rng() * (b - a + 1));
+  for (let attempt = 0; attempt < 400; attempt++) {
+    const grid = Array.from({ length: lv.rows }, () => Array.from({ length: lv.cols }, () => {
+      const x = rng();
+      if (x < lv.gap) return '#';
+      if (x < lv.gap + lv.blank) return null;
+      return rng() < lv.neg ? -int(1, 3) : int(1, lv.max);
+    }));
+    const tally = new Map();
+    eachBox(parseBoxGrid(grid), (r1, c1, r2, c2, sum, numbered) => {
+      const t = tally.get(sum) || { n: 0, multi: false };
+      t.n++; if (numbered >= 2) t.multi = true; tally.set(sum, t);
+    });
+    const targets = [...tally].filter(([sum, t]) => sum >= 3 && t.multi && t.n >= lv.count[0] && t.n <= lv.count[1]).map(([sum]) => sum);
+    if (targets.length) return { id, type: 'boxsum', topic: 'Box Sum', level: String(level), grid, target: targets[int(0, targets.length - 1)] };
+  }
+  return { id, type: 'boxsum', topic: 'Box Sum', level: String(level), ...BOX_FALLBACK };
+}
+QuestionTypes.boxsum = {
+  input: 'number',
+  defaultPrompt: raw => ({ en: 'How many rectangles add up to $' + raw.target + '$?', zh: '有多少個長方形，框內數字的總和等於 $' + raw.target + '$？' }),
+  normalise(raw, q) {
+    const target = parseNum(raw.target);
+    if (!Number.isFinite(target)) throw new Error('"target" must be a number');
+    q.grid = parseBoxGrid(raw.grid); q.target = target; q.rects = solveBoxSum(q.grid, target);
+    if (raw.answer !== undefined && raw.answer !== null && Number(raw.answer) !== q.rects.length) throw new Error('"answer" says ' + raw.answer + ' but this grid has ' + q.rects.length + ' such rectangles');
+    q.answer = String(q.rects.length); q.accept = []; q.tolerance = 0; q.unit = ''; q.simplest = false;
+    return q;
+  },
+  check: (q, value) => QuestionTypes.num.check(q, value),
+  answerLabel: q => ({ label: '', text: q.answer }),
+  valueLabel: (q, value) => ({ label: '', text: String(value) })
+};
+
+/* ==========================================================================
+   5. QUESTION BANK  ·  validate raw JSON, then pick the questions for one match
+   ========================================================================== */
+/* ---- Count the Cubes: a pile of unit cubes standing on a grid. heights[r][c] = cubes stacked on that cell.
+   Cubes never float and there are no holes, so the answer is simply the sum of the heights. ---- */
+const CUBE_LEVELS = {
+  1: { size: 3, maxH: 3, total: [6, 14] },
+  2: { size: 4, maxH: 4, total: [14, 30] },
+  3: { size: 5, maxH: 5, total: [25, 50] },
+  4: { size: 6, maxH: 6, total: [40, 80] }
+};
+function generateCubes(level, rng = Math.random, id = 'cube') {
+  const lv = CUBE_LEVELS[level] || CUBE_LEVELS[1], n = lv.size;
+  const out = heights => ({ id, type: 'cubes', topic: 'Count the Cubes', level: String(level), heights });
+  for (let attempt = 0; attempt < 300; attempt++) {
+    // One to three hills: a peak cell, falling away with distance, plus a little noise so stacks are not too regular.
+    const peaks = Array.from({ length: 1 + Math.floor(rng() * (n >= 5 ? 3 : 2)) }, (_, i) => ({
+      r: rng() * (n - 1), c: rng() * (n - 1), top: lv.maxH - (i ? Math.floor(rng() * 2) : 0), spread: n * (0.26 + rng() * 0.2)
+    }));
+    const heights = Array.from({ length: n }, (_, r) => Array.from({ length: n }, (_, c) => {
+      const hill = Math.max(...peaks.map(p => p.top * Math.exp(-((r - p.r) ** 2 + (c - p.c) ** 2) / (2 * p.spread * p.spread))));
+      return clamp(Math.round(hill + (rng() - 0.5) * 1.3), 0, lv.maxH);
+    }));
+    const flat = heights.flat(), total = flat.reduce((a, b) => a + b, 0);
+    if (total >= lv.total[0] && total <= lv.total[1] && Math.max(...flat) >= lv.maxH - 1 && new Set(flat).size >= 3) return out(heights);
+  }
+  return out(Array.from({ length: n }, (_, r) => Array.from({ length: n }, (_, c) => clamp(n - r - c, 0, lv.maxH))));
+}
+QuestionTypes.cubes = {
+  input: 'number',
+  defaultPrompt: () => ({ en: 'How many cubes are in the pile?', zh: '這堆方塊共有多少個？' }),
+  normalise(raw, q) {
+    const hs = raw.heights;
+    if (!Array.isArray(hs) || !hs.length || !hs.every(r => Array.isArray(r) && r.length && r.length === hs[0].length)) throw new Error('"heights" must be a list of rows of equal length');
+    if (hs.length > 12 || hs[0].length > 12) throw new Error('"heights" can be at most 12 by 12');
+    q.heights = hs.map(row => row.map(v => {
+      const n = Number(v);
+      if (!Number.isInteger(n) || n < 0 || n > 12) throw new Error('each height must be a whole number from 0 to 12');
+      return n;
+    }));
+    const total = q.heights.flat().reduce((a, b) => a + b, 0);
+    if (total < 1) throw new Error('the pile needs at least one cube');
+    if (raw.answer !== undefined && raw.answer !== null && Number(raw.answer) !== total) throw new Error('"answer" says ' + raw.answer + ' but the heights add up to ' + total);
+    q.answer = String(total); q.accept = []; q.tolerance = 0; q.unit = ''; q.simplest = false;
+    return q;
+  },
+  check: (q, value) => QuestionTypes.num.check(q, value),
+  answerLabel: q => ({ label: '', text: q.answer }),
+  valueLabel: (q, value) => ({ label: '', text: String(value) })
+};
+/* ---- Memory Poker: cards are shown, then turned face down; three community cards are turned up.
+   Pick 2 of the face-down cards so that, with the community cards, the 5-card hand is of the strongest type possible. ---- */
+const SUIT_CHARS = ['♠', '♥', '♦', '♣'], SUIT_KEYS = 'SHDC';
+const RANK_NAMES = { 11: 'J', 12: 'Q', 13: 'K', 14: 'A' };
+const POKER_HANDS = {
+  en: ['High card', 'One pair', 'Two pair', 'Three of a kind', 'Straight', 'Flush', 'Full house', 'Four of a kind', 'Straight flush', 'Royal flush'],
+  zh: ['高牌', '一對', '兩對', '三條', '順子', '同花', '葫蘆', '四條', '同花順', '皇家同花順']
+};
+const cardText = c => (RANK_NAMES[c.r] || c.r) + SUIT_CHARS[c.s];
+const cardCode = c => (RANK_NAMES[c.r] || c.r) + SUIT_KEYS[c.s];
+function parseCard(str) {
+  const m = /^(10|[2-9]|[AJQK])([SHDC♠♥♦♣])$/i.exec(String(str).trim());
+  if (!m) throw new Error('card "' + str + '" must look like "AS", "10H", "7D" or "KC"');
+  const rk = m[1].toUpperCase(), sc = m[2].toUpperCase();
+  return { r: rk === 'A' ? 14 : rk === 'K' ? 13 : rk === 'Q' ? 12 : rk === 'J' ? 11 : Number(rk), s: SUIT_KEYS.indexOf(sc) >= 0 ? SUIT_KEYS.indexOf(sc) : SUIT_CHARS.indexOf(sc) };
+}
+/* Value of a 5-card hand as [type, ...tie-breakers]: 0 high card … 9 royal flush. Compare item by item; suits never break ties. */
+function evalHand(cards) {
+  const ranks = cards.map(c => c.r).sort((a, b) => b - a), counts = {};
+  ranks.forEach(r => { counts[r] = (counts[r] || 0) + 1; });
+  const groups = Object.keys(counts).map(Number).sort((a, b) => counts[b] - counts[a] || b - a);
+  const flush = cards.every(c => c.s === cards[0].s);
+  let high = 0;
+  if (groups.length === 5) { if (ranks[0] - ranks[4] === 4) high = ranks[0]; else if (ranks[0] === 14 && ranks[1] === 5 && ranks[4] === 2) high = 5; }
+  if (high && flush) return [high === 14 ? 9 : 8, high];
+  if (counts[groups[0]] === 4) return [7, groups[0], groups[1]];
+  if (counts[groups[0]] === 3 && counts[groups[1]] === 2) return [6, groups[0], groups[1]];
+  if (flush) return [5, ...ranks];
+  if (high) return [4, high];
+  if (counts[groups[0]] === 3) return [3, groups[0], groups[1], groups[2]];
+  if (counts[groups[0]] === 2 && counts[groups[1]] === 2) return [2, groups[0], groups[1], groups[2]];
+  if (counts[groups[0]] === 2) return [1, groups[0], groups[1], groups[2], groups[3]];
+  return [0, ...ranks];
+}
+function compareHands(a, b) { for (let i = 0; i < Math.max(a.length, b.length); i++) { const d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; }
+/* Tries every pair of grid cards: the strongest type reachable, the single strongest pair, and every pair that reaches that type. */
+function analysePoker(cards, community) {
+  let top = null, topValue = null; const all = [];
+  for (let i = 0; i < cards.length; i++) for (let j = i + 1; j < cards.length; j++) {
+    const v = evalHand([cards[i], cards[j], ...community]);
+    all.push({ pair: [i, j], v });
+    if (!topValue || compareHands(v, topValue) > 0) { topValue = v; top = [i, j]; }
+  }
+  return { cat: topValue[0], top, pairs: all.filter(x => x.v[0] === topValue[0]).map(x => x.pair) };
+}
+const POKER_LEVELS = { 1: { cards: 8, minCat: 1, maxWays: 4 }, 2: { cards: 12, minCat: 2, maxWays: 6 }, 3: { cards: 16, minCat: 2, maxWays: 8 } };
+function generatePoker(level, rng = Math.random, id = 'poker') {
+  const lv = POKER_LEVELS[level] || POKER_LEVELS[3], deck = [];
+  for (let s = 0; s < 4; s++) for (let r = 2; r <= 14; r++) deck.push({ r, s });
+  const out = (cards, community) => ({ id, type: 'poker', topic: 'Memory Poker', level: String(level), cards, community });
+  for (let attempt = 0; attempt < 500; attempt++) {
+    const d = shuffled(deck, rng), cards = d.slice(0, lv.cards), community = d.slice(lv.cards, lv.cards + 3), a = analysePoker(cards, community);
+    // Keep deals where the best type is worth finding and only a few pairs reach it, so memory decides the question.
+    if (a.cat >= lv.minCat && a.pairs.length <= lv.maxWays) return out(cards.map(cardCode), community.map(cardCode));
+  }
+  return out(['AS', '7D', 'KH', '2C', '9S', '4H', 'JD', '6C'], ['AD', 'KC', '5S']);
+}
+QuestionTypes.poker = {
+  input: 'cards',
+  duel: true,   // both teams answer and the answers are compared, instead of one answer being right or wrong
+  defaultPrompt: () => ({ en: 'Each team picks 2 cards. With the 3 community cards, the stronger hand wins.', zh: '兩隊各選 2 張牌，連同 3 張公牌，牌型較大的一隊勝出。' }),
+  valid: (q, v) => Array.isArray(v) && v.length === 2 && v[0] !== v[1] && v.every(i => Number.isInteger(i) && i >= 0 && i < q.cards.length),
+  same: (a, b) => (a[0] === b[0] && a[1] === b[1]) || (a[0] === b[1] && a[1] === b[0]),
+  hand: (q, v) => evalHand([q.cards[v[0]], q.cards[v[1]], ...q.community]),
+  /* > 0 when pick a beats pick b. A team that picked nothing (null) loses to any hand. */
+  compare(q, a, b) { return !a && !b ? 0 : !a ? -1 : !b ? 1 : compareHands(this.hand(q, a), this.hand(q, b)); },
+  normalise(raw, q) {
+    if (!Array.isArray(raw.cards) || raw.cards.length < 4 || raw.cards.length > 20) throw new Error('"cards" must list 4 to 20 cards');
+    if (!Array.isArray(raw.community) || raw.community.length !== 3) throw new Error('"community" must list exactly 3 cards');
+    q.cards = raw.cards.map(parseCard); q.community = raw.community.map(parseCard);
+    const seen = new Set([...q.cards, ...q.community].map(cardCode));
+    if (seen.size !== q.cards.length + 3) throw new Error('the same card appears twice');
+    q.cols = Math.min(6, Math.max(2, Math.round(Number(raw.cols)) || 4));
+    q.best = analysePoker(q.cards, q.community);
+    q.answer = q.best.top;
+    return q;
+  },
+  check(q, value) { return this.valid(q, value) && this.hand(q, value)[0] === q.best.cat; },
+  describe(q, pair) {
+    const cat = evalHand([q.cards[pair[0]], q.cards[pair[1]], ...q.community])[0], pick = cardText(q.cards[pair[0]]) + ' ' + cardText(q.cards[pair[1]]);
+    return { en: pick + ' → ' + POKER_HANDS.en[cat], zh: pick + ' → ' + POKER_HANDS.zh[cat] };
+  },
+  answerLabel(q) { return { label: '', text: this.describe(q, q.best.top) }; },
+  valueLabel(q, value) { return this.valid(q, value) ? { label: '', text: this.describe(q, value) } : null; }
+};
+
+/* ---- Secret Code: 26 cards (A=1..Z=26), each with a color and shape (5 each, counts 8/6/5/4/3).
+   A list of logical and numerical clues uniquely determines 4 cards. ---- */
+const SC_COLORS = ['red', 'yellow', 'blue', 'green', 'purple'];
+const SC_SHAPES = ['circle', 'triangle', 'diamond', 'square', 'star'];
+const SC_COLOR_HEX = { red: '#E53935', yellow: '#F4C430', blue: '#2B7DE9', green: '#249E5A', purple: '#8E44AD' };
+const SC_COLOR_CODES = { R: 'red', Y: 'yellow', B: 'blue', G: 'green', P: 'purple' };
+const SC_SHAPE_CODES = { o: 'circle', t: 'triangle', d: 'diamond', s: 'square', x: 'star' };
+const SC_COLOR_CHAR = { red: 'R', yellow: 'Y', blue: 'B', green: 'G', purple: 'P' };
+const SC_SHAPE_CHAR = { circle: 'o', triangle: 't', diamond: 'd', square: 's', star: 'x' };
+const SC_COUNTS = [8, 6, 5, 4, 3];
+const scLetter = i => String.fromCharCode(65 + i);
+const scCodeOf = ids => [...ids].sort((a, b) => a - b).map(scLetter).join('');
+function scDeckStats(deck) {
+  const cCount = {}, sCount = {};
+  SC_COLORS.forEach(c => { cCount[c] = 0; });
+  SC_SHAPES.forEach(s => { sCount[s] = 0; });
+  deck.forEach(card => { cCount[card.color]++; sCount[card.shape]++; });
+  const cOrder = SC_COLORS.slice().sort((a, b) => cCount[b] - cCount[a]);
+  const sOrder = SC_SHAPES.slice().sort((a, b) => sCount[b] - sCount[a]);
+  const cRank = {}, sRank = {};
+  cOrder.forEach((c, i) => { cRank[c] = i; });
+  sOrder.forEach((s, i) => { sRank[s] = i; });
+  return { cCount, sCount, cOrder, sOrder, cRank, sRank };
+}
+function makeSecretDeck(rng = Math.random) {
+  let mat;
+  for (;;) {
+    const cr = shuffled(SC_COUNTS, rng), sr = shuffled(SC_COUNTS, rng);
+    mat = Array.from({ length: 5 }, () => Array(5).fill(0));
+    let ok = true;
+    for (let k = 0; k < 26 && ok; k++) {
+      const opts = [];
+      for (let c = 0; c < 5; c++) for (let s = 0; s < 5; s++) if (cr[c] > 0 && sr[s] > 0 && mat[c][s] < 3) opts.push([c, s]);
+      if (!opts.length) { ok = false; break; }
+      const [c, s] = opts[Math.floor(rng() * opts.length)];
+      mat[c][s]++; cr[c]--; sr[s]--;
+    }
+    if (ok) break;
+  }
+  const pool = [];
+  for (let c = 0; c < 5; c++) for (let s = 0; s < 5; s++) for (let k = 0; k < mat[c][s]; k++) pool.push({ color: SC_COLORS[c], shape: SC_SHAPES[s] });
+  for (let tries = 0; tries < 500; tries++) {
+    const arr = shuffled(pool, rng);
+    let ok = true;
+    for (let i = 1; i < 26 && ok; i++) {
+      if (arr[i - 1].color === arr[i].color && arr[i - 1].shape === arr[i].shape) ok = false;
+      if (i >= 2 && ((arr[i - 2].color === arr[i - 1].color && arr[i - 1].color === arr[i].color) || (arr[i - 2].shape === arr[i - 1].shape && arr[i - 1].shape === arr[i].shape))) ok = false;
+    }
+    if (!ok) continue;
+    for (const col of SC_COLORS) {
+      let sum = 0, cnt = 0;
+      arr.forEach((x, idx) => { if (x.color === col) { sum += idx + 1; cnt++; } });
+      const avg = sum / cnt;
+      if (avg < 8 || avg > 19) { ok = false; break; }
+    }
+    if (ok) return arr.map((x, i) => ({ id: i, letter: scLetter(i), n: i + 1, color: x.color, shape: x.shape }));
+  }
+  return pool.map((x, i) => ({ id: i, letter: scLetter(i), n: i + 1, color: x.color, shape: x.shape }));
+}
+function parseSecretCard(raw, i) {
+  if (typeof raw === 'string' && raw.length === 2 && SC_COLOR_CODES[raw[0]] && SC_SHAPE_CODES[raw[1]]) {
+    return { id: i, letter: scLetter(i), n: i + 1, color: SC_COLOR_CODES[raw[0]], shape: SC_SHAPE_CODES[raw[1]] };
+  }
+  if (raw && typeof raw === 'object' && SC_COLORS.includes(raw.color) && SC_SHAPES.includes(raw.shape)) {
+    return { id: i, letter: scLetter(i), n: i + 1, color: raw.color, shape: raw.shape };
+  }
+  throw new Error('deck card #' + (i + 1) + ' must be a 2-char code like "Ro" or {color, shape}');
+}
+let SC_COMBOS = null;
+function scCombos() {
+  if (SC_COMBOS) return SC_COMBOS;
+  const out = new Uint8Array(14950 * 4); let p = 0;
+  for (let a = 0; a < 23; a++) for (let b = a + 1; b < 24; b++) for (let c = b + 1; c < 25; c++) for (let d = c + 1; d < 26; d++) {
+    out[p++] = a; out[p++] = b; out[p++] = c; out[p++] = d;
+  }
+  return (SC_COMBOS = out);
+}
+function scDistinct4(a, b, c, d) {
+  let n = 1;
+  if (b !== a) n++;
+  if (c !== a && c !== b) n++;
+  if (d !== a && d !== b && d !== c) n++;
+  return n;
+}
+function scClueMatch(clue, deck, stats, a, b, c, d) {
+  const ca = deck[a], cb = deck[b], cc = deck[c], cd = deck[d];
+  const ns = [ca.n, cb.n, cc.n, cd.n];
+  switch (clue.type) {
+    case 'sum': return ca.n + cb.n + cc.n + cd.n === clue.v;
+    case 'sumLe': return ca.n + cb.n + cc.n + cd.n <= clue.v;
+    case 'sumGe': return ca.n + cb.n + cc.n + cd.n >= clue.v;
+    case 'colorKinds': return scDistinct4(ca.color, cb.color, cc.color, cd.color) === clue.v;
+    case 'shapeKinds': return scDistinct4(ca.shape, cb.shape, cc.shape, cd.shape) === clue.v;
+    case 'range': return cd.n - ca.n === clue.v;
+    case 'endsLe': return ca.n + cd.n <= clue.v;
+    case 'endsGe': return ca.n + cd.n >= clue.v;
+    case 'diff': return ns[clue.j] - ns[clue.i] === clue.v;
+    case 'pairSumLe': return ns[clue.i] + ns[clue.j] <= clue.v;
+    case 'pairSumGe': return ns[clue.i] + ns[clue.j] >= clue.v;
+    case 'productLe': return ns[clue.i] * ns[clue.j] <= clue.v;
+    case 'productGe': return ns[clue.i] * ns[clue.j] >= clue.v;
+    case 'rankColor': return stats.cRank[[ca, cb, cc, cd][clue.p].color] === clue.r;
+    case 'rankShape': return stats.sRank[[ca, cb, cc, cd][clue.p].shape] === clue.r;
+  }
+  return false;
+}
+function solveSecretCode(deck, clues, limit = 2) {
+  const stats = scDeckStats(deck), combos = scCombos(), out = [];
+  for (let p = 0; p < combos.length; p += 4) {
+    const a = combos[p], b = combos[p + 1], c = combos[p + 2], d = combos[p + 3];
+    let ok = true;
+    for (let k = 0; k < clues.length; k++) if (!scClueMatch(clues[k], deck, stats, a, b, c, d)) { ok = false; break; }
+    if (ok) { out.push([a, b, c, d]); if (out.length >= limit) return out; }
+  }
+  return out;
+}
+const SC_CLUE_VALID = new Set(['sum', 'sumLe', 'sumGe', 'colorKinds', 'shapeKinds', 'range', 'endsLe', 'endsGe', 'diff', 'pairSumLe', 'pairSumGe', 'productLe', 'productGe', 'rankColor', 'rankShape']);
+const SC_FALLBACK = {
+  deck: 'Yo Yt Rx Px Bt Yd Bx Ro Rs Bx Gd Rs Gt Bd Po Go Px Yo Ro Rd Yx Ys Pd Rx Rs Bx'.split(' '),
+  clues: [
+    { type: 'sum', v: 55 },
+    { type: 'colorKinds', v: 2 },
+    { type: 'shapeKinds', v: 3 },
+    { type: 'rankColor', p: 0, r: 1 },
+    { type: 'rankShape', p: 1, r: 1 },
+    { type: 'rankShape', p: 2, r: 0 },
+    { type: 'range', v: 21 }
+  ],
+  showCounts: true
+};
+function generateSecretCode(level, rng = Math.random, id = 'code') {
+  const lv = clamp(Number(level) || 1, 1, 3);
+  const int = (a, b) => a + Math.floor(rng() * (b - a + 1));
+  const combos = scCombos();
+  const minClues = lv === 1 ? 5 : 4, maxClues = lv === 1 ? 7 : 6;
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const deck = makeSecretDeck(rng), stats = scDeckStats(deck);
+    const pick = new Set();
+    while (pick.size < 4) pick.add(int(0, 25));
+    const ans = [...pick].sort((a, b) => a - b);
+    const h = ans.map(i => deck[i]), ns = h.map(x => x.n);
+    const total = ns[0] + ns[1] + ns[2] + ns[3];
+    const cKinds = new Set(h.map(x => x.color)).size, sKinds = new Set(h.map(x => x.shape)).size;
+    const cands = [];
+    const add = (clue, group, weight) => cands.push({ clue, group, weight });
+    // Core sum & kinds clues
+    if (lv === 1) {
+      add({ type: 'sum', v: total }, 'sum', 3);
+      add({ type: 'range', v: ns[3] - ns[0] }, 'range', 2.4);
+    } else if (lv === 2) {
+      add({ type: 'sum', v: total }, 'sum', 2.2);
+      add({ type: 'sumLe', v: total + int(0, 3) }, 'sum', 1.2);
+      add({ type: 'sumGe', v: Math.max(10, total - int(0, 3)) }, 'sum', 1.2);
+      add({ type: 'range', v: ns[3] - ns[0] }, 'range', 2);
+      add({ type: 'endsLe', v: ns[0] + ns[3] + int(0, 2) }, 'ends', 1.4);
+      add({ type: 'endsGe', v: Math.max(5, ns[0] + ns[3] - int(0, 2)) }, 'ends', 1.4);
+    } else {
+      add({ type: 'sumLe', v: total + int(0, 3) }, 'sum', 1.5);
+      add({ type: 'sumGe', v: Math.max(10, total - int(0, 3)) }, 'sum', 1.5);
+      add({ type: 'range', v: ns[3] - ns[0] }, 'range', 1.7);
+      add({ type: 'endsLe', v: ns[0] + ns[3] + int(0, 2) }, 'ends', 1.3);
+      add({ type: 'endsGe', v: Math.max(5, ns[0] + ns[3] - int(0, 2)) }, 'ends', 1.3);
+    }
+    add({ type: 'colorKinds', v: cKinds }, 'ck', lv === 1 ? 2.2 : 1.8);
+    add({ type: 'shapeKinds', v: sKinds }, 'sk', lv === 1 ? 2.2 : 1.8);
+    for (let p = 0; p < 4; p++) {
+      add({ type: 'rankColor', p, r: stats.cRank[h[p].color] }, 'rc' + p, lv === 1 ? 2 : 1.7);
+      add({ type: 'rankShape', p, r: stats.sRank[h[p].shape] }, 'rs' + p, lv === 1 ? 2 : 1.7);
+    }
+    for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) {
+      if (i === 0 && j === 3) continue;
+      if (lv === 1) {
+        add({ type: 'diff', i, j, v: ns[j] - ns[i] }, 'd' + i + j, 1.3);
+      } else if (lv === 2) {
+        add({ type: 'diff', i, j, v: ns[j] - ns[i] }, 'd' + i + j, 1.4);
+        add({ type: 'pairSumLe', i, j, v: ns[i] + ns[j] + int(0, 2) }, 'ps' + i + j, 1.1);
+        add({ type: 'pairSumGe', i, j, v: Math.max(3, ns[i] + ns[j] - int(0, 2)) }, 'ps' + i + j, 1.1);
+      } else {
+        add({ type: 'diff', i, j, v: ns[j] - ns[i] }, 'd' + i + j, 2.2);
+        const prod = ns[i] * ns[j], slack = Math.max(2, Math.round(prod * 0.08));
+        add({ type: 'productLe', i, j, v: prod + int(0, slack) }, 'pr' + i + j, 2.1);
+        add({ type: 'productGe', i, j, v: Math.max(2, prod - int(0, slack)) }, 'pr' + i + j, 2.1);
+        add({ type: 'pairSumLe', i, j, v: ns[i] + ns[j] + int(0, 2) }, 'ps' + i + j, 1.4);
+        add({ type: 'pairSumGe', i, j, v: Math.max(3, ns[i] + ns[j] - int(0, 2)) }, 'ps' + i + j, 1.4);
+      }
+    }
+    // Maintain list of surviving combo indices (0..14949)
+    let alive = [];
+    for (let idx = 0; idx < 14950; idx++) alive.push(idx);
+    const chosen = [], usedGroups = new Set();
+    let pool = shuffled(cands, rng);
+    // For Level 1, seed with exact sum so beginners have a clear anchor
+    if (lv === 1) {
+      const seed = pool.find(x => x.clue.type === 'sum');
+      if (seed) {
+        chosen.push(seed.clue); usedGroups.add(seed.group);
+        alive = alive.filter(idx => scClueMatch(seed.clue, deck, stats, combos[idx * 4], combos[idx * 4 + 1], combos[idx * 4 + 2], combos[idx * 4 + 3]));
+      }
+    }
+    while (alive.length > 1 && chosen.length < maxClues) {
+      let best = null, bestScore = -1;
+      for (const item of pool) {
+        if (usedGroups.has(item.group)) continue;
+        let kept = 0;
+        for (let k = 0; k < alive.length; k++) {
+          const p4 = alive[k] * 4;
+          if (scClueMatch(item.clue, deck, stats, combos[p4], combos[p4 + 1], combos[p4 + 2], combos[p4 + 3])) kept++;
+        }
+        if (kept >= alive.length) continue;
+        // Prefer clues that cut strongly without jumping straight to 1 on the very first 2 clues
+        const ratio = 1 - kept / alive.length;
+        const tooEarly = kept === 1 && chosen.length < minClues - 1 ? 0.35 : 1;
+        const score = ratio * item.weight * tooEarly * (0.8 + rng() * 0.4);
+        if (score > bestScore) { bestScore = score; best = { item, kept }; }
+      }
+      if (!best) break;
+      chosen.push(best.item.clue); usedGroups.add(best.item.group);
+      alive = alive.filter(idx => scClueMatch(best.item.clue, deck, stats, combos[idx * 4], combos[idx * 4 + 1], combos[idx * 4 + 2], combos[idx * 4 + 3]));
+    }
+    if (alive.length !== 1) continue;
+    // Prune redundant clues while keeping at least minClues (for Lv1 friendly pacing) or minimal set (Lv2/3)
+    const pruned = chosen.slice();
+    for (let i = pruned.length - 1; i >= 0; i--) {
+      if (lv === 1 && pruned.length <= minClues) break;
+      const test = pruned.filter((_, j) => j !== i);
+      if (test.length && solveSecretCode(deck, test, 2).length === 1) pruned.splice(i, 1);
+    }
+    // For Lv3 ensure at least one hard clue (diff/product/pairSum) is present
+    if (lv === 3 && !pruned.some(c => c.type === 'diff' || c.type === 'productLe' || c.type === 'productGe')) continue;
+    // Sort clues in a clean, readable order: sum -> kinds -> ranks -> ends/range -> pair arithmetic
+    const ord = { sum: 1, sumLe: 1, sumGe: 1, colorKinds: 2, shapeKinds: 3, rankColor: 4, rankShape: 5, range: 6, endsLe: 6, endsGe: 6, diff: 7, pairSumLe: 7, pairSumGe: 7, productLe: 8, productGe: 8 };
+    pruned.sort((a, b) => (ord[a.type] || 9) - (ord[b.type] || 9) || (a.p ?? a.i ?? 0) - (b.p ?? b.i ?? 0));
+    return {
+      id, type: 'secretcode', topic: 'Secret Code', level: String(lv),
+      deck: deck.map(c => SC_COLOR_CHAR[c.color] + SC_SHAPE_CHAR[c.shape]),
+      clues: pruned, showCounts: lv === 1
+    };
+  }
+  return { id, type: 'secretcode', topic: 'Secret Code', level: String(lv), ...SC_FALLBACK, showCounts: lv === 1 };
+}
+QuestionTypes.secretcode = {
+  input: 'secret',
+  defaultPrompt: () => ({ en: 'Find the unique 4 cards (A–Z) that satisfy all clues.', zh: '從 26 張卡（A–Z）中，找出唯一符合全部線索的 4 張卡。' }),
+  valid: (q, v) => Array.isArray(v) && v.length === 4 && new Set(v).size === 4 && v.every(i => Number.isInteger(i) && i >= 0 && i < 26),
+  normalise(raw, q) {
+    if (!Array.isArray(raw.deck) || raw.deck.length !== 26) throw new Error('"deck" must list exactly 26 cards');
+    q.deck = raw.deck.map(parseSecretCard);
+    q.stats = scDeckStats(q.deck);
+    if (!Array.isArray(raw.clues) || !raw.clues.length) throw new Error('"clues" must list at least one clue');
+    q.clues = raw.clues.map((c, idx) => {
+      if (!c || !SC_CLUE_VALID.has(c.type)) throw new Error('clue #' + (idx + 1) + ' has unknown type');
+      return { ...c };
+    });
+    const sols = solveSecretCode(q.deck, q.clues, 2);
+    if (!sols.length) throw new Error('no 4-card set fits all clues');
+    if (sols.length > 1) throw new Error('more than one 4-card set fits these clues');
+    q.answer = sols[0];
+    if (raw.answer !== undefined && raw.answer !== null) {
+      const want = Array.isArray(raw.answer) ? scCodeOf(raw.answer) : String(raw.answer).toUpperCase().replace(/[^A-Z]/g, '').split('').sort().join('');
+      if (want !== scCodeOf(q.answer)) throw new Error('"answer" says ' + want + ' but the unique solution is ' + scCodeOf(q.answer));
+    }
+    q.showCounts = !!raw.showCounts;
+    return q;
+  },
+  check(q, value) { return this.valid(q, value) && scCodeOf(value) === scCodeOf(q.answer); },
+  answerLabel: q => ({ label: '', text: q.answer.map(i => scLetter(i) + '(' + (i + 1) + ')').join(' ') }),
+  valueLabel(q, value) { return this.valid(q, value) ? { label: '', text: scCodeOf(value).split('').join(' ') } : null; }
+};
+const topicKey = q => pickLang(q.topic, 'en');
+function normaliseQuestion(raw, i) {
+  if (!raw || typeof raw !== 'object') throw new Error('not an object');
+  const type = raw.type || (raw.deck && raw.clues ? 'secretcode' : raw.cards ? 'poker' : raw.heights ? 'cubes' : raw.grid ? 'boxsum' : Array.isArray(raw.choices) ? 'mc' : 'num');
+  const def = QuestionTypes[type];
+  if (!def) throw new Error('unknown type "' + type + '"');
+  const noPrompt = raw.prompt === undefined || raw.prompt === null || raw.prompt === '';
+  if (noPrompt && !def.defaultPrompt) throw new Error('missing "prompt"');
+  const numOrNull = v => (v === undefined || v === null || v === '' || !Number.isFinite(Number(v))) ? null : Number(v);
+  return def.normalise(raw, {
+    id: raw.id != null ? String(raw.id) : 'q' + (i + 1), type, prompt: noPrompt ? def.defaultPrompt(raw) : raw.prompt,
+    topic: raw.topic || '', level: raw.level || '', explain: raw.explain || '',
+    points: numOrNull(raw.points), time: numOrNull(raw.time), stealTime: numOrNull(raw.stealTime), buzzTime: numOrNull(raw.buzzTime), readTime: numOrNull(raw.readTime)
+  });
+}
+function normaliseBank(raw) {
+  const list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.questions) ? raw.questions : null);
+  if (!list) return { title: '', questions: [], errors: ['Expected a list of questions, or an object with a "questions" list.'] };
+  const questions = [], errors = [];
+  list.forEach((item, i) => {
+    try { questions.push(normaliseQuestion(item, i)); }
+    catch (e) { errors.push('#' + (i + 1) + (item && item.id != null ? ' (' + item.id + ')' : '') + ': ' + e.message); }
+  });
+  return { title: (raw && !Array.isArray(raw) && raw.title) || '', questions, errors };
+}
+/* Which kind of question goes in each slot of a match.
+   'rounds': one kind at a time, split as evenly as possible (the first kinds get any extra questions).
+   'alternate': the kinds take turns, question by question.
+   A first-to-target match always alternates, because it can end at any moment. */
+const KIND_ORDER = ['boxsum', 'cubes', 'poker', 'secretcode', 'bank'];
+const activeKinds = s => KIND_ORDER.filter(k => s.sources && s.sources[k]);
+const usesRounds = s => s.order === 'rounds' && s.winMode !== 'target' && activeKinds(s).length > 1;
+function planKinds(s, bankSize) {
+  const kinds = activeKinds(s);
+  if (!kinds.length) return [];
+  if (kinds.length === 1 && kinds[0] === 'bank') return Array(s.winMode === 'target' ? bankSize : Math.min(bankSize, clamp(Math.round(s.questionCount), 1, 200))).fill('bank');
+  const n = s.winMode === 'target' ? 40 : clamp(Math.round(s.questionCount), 1, 200);
+  if (!usesRounds(s)) {
+    const plan = []; let used = 0;
+    for (let i = 0; i < n; i++) for (let t = 0; t < kinds.length; t++) {
+      const kind = kinds[(i + t) % kinds.length];
+      if (kind === 'bank') { if (used >= bankSize) continue; used++; }
+      plan.push(kind); break;
+    }
+    return plan;
+  }
+  const share = kinds.map((k, j) => Math.floor(n / kinds.length) + (j < n % kinds.length ? 1 : 0));
+  const b = kinds.indexOf('bank');
+  if (b >= 0 && share[b] > bankSize) {          // too few bank questions: the generated kinds take the rest
+    let extra = share[b] - bankSize; share[b] = bankSize;
+    for (let j = 0; extra > 0; j = (j + 1) % kinds.length) if (j !== b) { share[j]++; extra--; }
+  }
+  return kinds.flatMap((k, j) => Array(share[j]).fill(k));
+}
+function pickQuestions(questions, s, rng = Math.random) {
+  const kinds = activeKinds(s);
+  let pool = s.topics && s.topics.length ? questions.filter(q => s.topics.includes(topicKey(q))) : questions.slice();
+  if (s.shuffleQuestions) pool = shuffled(pool, rng);
+  pool = pool.map(q => (q.type === 'mc' && s.shuffleChoices && q.shuffle) ? { ...q, choices: shuffled(q.choices, rng) } : q);
+  if (!kinds.length) return { main: [], spare: [] };
+  if (kinds.length === 1 && kinds[0] === 'bank') {
+    if (s.winMode === 'target') return { main: pool, spare: [] };
+    const k = clamp(Math.round(s.questionCount), 1, pool.length || 1);
+    return { main: pool.slice(0, k), spare: pool.slice(k) };
+  }
+  const plan = planKinds(s, pool.length), rounds = usesRounds(s), totals = {};
+  plan.forEach(k => { totals[k] = (totals[k] || 0) + 1; });
+  const present = kinds.filter(k => totals[k]);
+  const generators = { boxsum: generateBoxSum, cubes: generateCubes, poker: generatePoker, secretcode: generateSecretCode }, levels = { boxsum: s.boxLevel, cubes: s.cubeLevel, poker: s.pokerLevel, secretcode: s.codeLevel };
+  // Poker: memorise for pokerTime, then 30 s to decide and buzz (as in the original), then 15 s for each team to tap 2 cards.
+  // Secret Code: deduce for codeTime, then at least 20 s to tap/type 4 cards (and at least 15 s on steal).
+  const timing = kind => kind === 'poker' ? { readTime: s.pokerTime, buzzTime: 30, time: 15 }
+    : kind === 'secretcode' ? { buzzTime: s.codeTime, time: Math.max(s.answerTime, 20), stealTime: Math.max(s.stealTime, 15) }
+    : { buzzTime: s.boxTime };
+  // "Easy to hard" climbs over `outOf` questions: the first third easy, the middle third normal, the last third hard.
+  const level = (kind, pos, outOf) => levels[kind] === 'ramp' ? 1 + Math.min(2, Math.floor(pos * 3 / outOf)) : (Number(levels[kind]) || 1);
+  const generate = (kind, lvl, i) => normaliseQuestion({ ...generators[kind](lvl, rng, kind + (i + 1)), ...timing(kind) }, i);
+  const seen = {}; let used = 0;
+  const main = plan.map((kind, i) => {
+    const j = seen[kind] = (seen[kind] === undefined ? 0 : seen[kind] + 1);
+    // In rounds the difficulty climbs inside each round; when the kinds take turns it climbs across the whole match.
+    const q = kind === 'bank' ? pool[used++] : generate(kind, rounds ? level(kind, j, totals[kind]) : level(kind, i, plan.length), i);
+    return rounds ? { ...q, round: { n: present.indexOf(kind) + 1, of: present.length, kind, count: totals[kind] }, roundStart: j === 0 } : q;
+  });
+  const gen = kinds.filter(k => k !== 'bank');   // tie-break questions: generated, at the hardest level of "easy to hard"
+  const spare = s.winMode === 'target' ? [] : Array.from({ length: 3 }, (_, x) => generate(gen[x % gen.length], level(gen[x % gen.length], 1, 1), plan.length + x));
+  return { main, spare };
+}
+
+/* ==========================================================================
+   6. GAME ENGINE  ·  the rules as a state machine. No DOM, no timers of its own:
+      the host calls tick() and feeds it buzz/answer intents. A future online mode
+      keeps this engine on the host screen and only replaces where intents come from.
+
+      countdown → reading → open → answering → (steal) → reveal → next … → over
+   ========================================================================== */
+function createEngine({ now = () => Date.now() } = {}) {
+  const listeners = new Set();
+  let S = { phase: 'idle', paused: false, scores: [0, 0], attempts: [], log: [] };
+  let cfg = null, queue = [], spares = [], pausedAt = 0;
+  const emit = (ev, data) => listeners.forEach(fn => fn(S, ev, data));
+  const setTimer = ms => { S.duration = ms; S.deadline = ms > 0 ? now() + ms : 0; S.phaseAt = now(); };
+  const pointsOf = q => q.points ?? cfg.pointsCorrect;
+  const stealPointsOf = q => (q.points != null && cfg.pointsCorrect > 0) ? Math.round(q.points * cfg.pointsSteal / cfg.pointsCorrect) : cfg.pointsSteal;
+  const live = () => !S.paused && S.phase !== 'idle' && S.phase !== 'over';
+
+  function start(settings, picked) {
+    cfg = settings; queue = picked.main.slice(); spares = picked.spare.slice();
+    S = { phase: 'countdown', paused: false, qIndex: -1, total: queue.length, question: null, scores: [0, 0], delta: [0, 0],
+      active: null, firstBuzz: null, buzzMs: null, lockedUntil: [0, 0], struck: [], attempts: [], deadline: 0, duration: 0,
+      phaseAt: now(), openAt: 0, acceptFrom: 0, remaining: 0, result: null, log: [], overtime: false, winner: null };
+    setTimer(cfg.countdown * 1000);
+    emit('countdown');
+  }
+  function nextQuestion() {
+    S.qIndex++; S.question = queue[S.qIndex];
+    S.active = null; S.firstBuzz = null; S.buzzMs = null; S.struck = []; S.attempts = []; S.result = null; S.delta = [0, 0]; S.lockedUntil = [0, 0];
+    if (S.question.roundStart) { S.phase = 'intro'; S.deadline = 0; S.duration = 0; S.phaseAt = now(); emit('round'); return; }
+    beginReading();
+  }
+  function beginReading() {
+    const read = S.question.readTime ?? cfg.readDelay;
+    S.phase = 'reading'; setTimer(read * 1000); emit('question');
+    if (read <= 0) openBuzz();
+  }
+  function openBuzz() { S.phase = 'open'; S.openAt = now(); setTimer((S.question.buzzTime ?? cfg.buzzTime) * 1000); emit('open'); }
+  function award(team, p) { S.scores[team] += p; S.delta[team] += p; }
+  function penalise(team) {
+    const before = S.scores[team];
+    S.scores[team] = Math.max(0, before - cfg.wrongPenalty);
+    S.delta[team] += S.scores[team] - before;
+  }
+  function reveal(outcome, team = null) {
+    S.phase = 'reveal'; S.active = null; S.deadline = 0; S.duration = 0; S.phaseAt = now();
+    S.result = { outcome, team, delta: S.delta.slice() };
+    S.log.push({ n: S.qIndex + 1, id: S.question.id, prompt: S.question.prompt, outcome, team, firstBuzz: S.firstBuzz, buzzMs: S.buzzMs, attempts: S.attempts.slice(), delta: S.delta.slice(), overtime: S.overtime });
+    emit('reveal', { outcome, team });
+  }
+  function missed(team, attempt) {
+    S.attempts.push(attempt);
+    emit(attempt.timeout ? 'timeout' : 'wrong', { team });
+    if (S.phase === 'answering') {
+      penalise(team);
+      if (inputOf(S.question) === 'choice' && attempt.value != null) S.struck.push(attempt.value);
+      if (cfg.steal) {
+        S.phase = 'steal'; S.active = 1 - team; setTimer((S.question.stealTime ?? cfg.stealTime) * 1000); S.acceptFrom = now() + cfg.inputGrace;
+        emit('steal', { team: S.active });
+        return;
+      }
+    }
+    reveal('none');
+  }
+  /* Duel questions: the team that buzzed picks first, the other team picks second (not the identical pick),
+     then the two picks are compared. value === null means that team ran out of time or passed. */
+  function duelPick(value, flags = {}) {
+    const q = S.question, def = QuestionTypes[q.type], who = S.active;
+    if (value !== null) {
+      if (!def.valid(q, value)) return;
+      const first = S.attempts[0];
+      if (S.phase === 'steal' && first && first.value && def.same(first.value, value)) { emit('samePick', { team: who }); return; }
+    }
+    S.attempts.push({ team: who, value, ok: false, timeout: !!flags.timeout, passed: !!flags.passed, phase: S.phase, ms: now() - S.phaseAt });
+    if (flags.timeout) emit('timeout', { team: who });
+    if (S.phase === 'answering') {
+      S.phase = 'steal'; S.active = 1 - who; setTimer((q.time ?? cfg.answerTime) * 1000); S.acceptFrom = now() + cfg.inputGrace;
+      emit('steal', { team: S.active });
+      return;
+    }
+    const [a, b] = S.attempts, cmp = def.compare(q, a.value, b.value);
+    if (cmp === 0) { reveal(a.value === null ? 'none' : 'tie'); return; }
+    const winner = cmp > 0 ? a : b;
+    winner.ok = true; award(winner.team, pointsOf(q));
+    emit('correct', { team: winner.team });
+    reveal('duel', winner.team);
+  }
+  function willEnd() {
+    const [a, b] = S.scores;
+    if (cfg.winMode === 'target' && (a >= cfg.targetScore || b >= cfg.targetScore)) return true;
+    if (S.qIndex + 1 < queue.length) return false;
+    return !(a === b && cfg.suddenDeath && spares.length);
+  }
+  function finish() {
+    const [a, b] = S.scores;
+    S.phase = 'over'; S.paused = false; S.active = null; S.deadline = 0; S.winner = a > b ? 0 : b > a ? 1 : null;
+    emit('over');
+  }
+  function onTimeout() {
+    switch (S.phase) {
+      case 'countdown': nextQuestion(); break;
+      case 'reading': openBuzz(); break;
+      case 'open': emit('nobuzz'); reveal('none'); break;
+      case 'answering':
+      case 'steal':
+        if (QuestionTypes[S.question.type].duel) duelPick(null, { timeout: true });
+        else missed(S.active, { team: S.active, value: null, ok: false, timeout: true, phase: S.phase, ms: S.duration });
+        break;
+    }
+  }
+  return {
+    start, now,
+    state: () => S,
+    on(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+    remaining: () => S.paused ? S.remaining : (S.deadline ? Math.max(0, S.deadline - now()) : 0),
+    tick() { if (live() && S.deadline && now() >= S.deadline) onTimeout(); },
+    buzz(team) {
+      if (!live() || (team !== 0 && team !== 1)) return;
+      if (S.phase === 'reading') {
+        if (cfg.falseStartLock > 0) { S.lockedUntil[team] = S.deadline + cfg.falseStartLock * 1000; emit('falseStart', { team }); }
+        return;
+      }
+      if (S.phase !== 'open') return;
+      if (now() < S.lockedUntil[team]) { emit('locked', { team }); return; }
+      S.phase = 'answering'; S.active = team; S.firstBuzz = team; S.buzzMs = now() - S.openAt;
+      setTimer((S.question.time ?? cfg.answerTime) * 1000); S.acceptFrom = now() + cfg.inputGrace;
+      emit('buzz', { team });
+    },
+    answer(value, team = null) {
+      if (!live() || (S.phase !== 'answering' && S.phase !== 'steal')) return;
+      if (team !== null && team !== S.active) return;
+      if (now() < S.acceptFrom) return;
+      const q = S.question, who = S.active;
+      if (QuestionTypes[q.type].duel) { duelPick(value); return; }
+      const ok = QuestionTypes[q.type].check(q, value);
+      const attempt = { team: who, value, ok, timeout: false, phase: S.phase, ms: now() - S.phaseAt };
+      if (!ok) { missed(who, attempt); return; }
+      S.attempts.push(attempt);
+      const stolen = S.phase === 'steal';
+      award(who, stolen ? stealPointsOf(q) : pointsOf(q));
+      emit('correct', { team: who });
+      reveal(stolen ? 'steal' : 'correct', who);
+    },
+    pass(team = null) {
+      if (!live() || S.phase !== 'steal') return;
+      if (team !== null && team !== S.active) return;
+      if (QuestionTypes[S.question.type].duel) { duelPick(null, { passed: true }); return; }
+      S.attempts.push({ team: S.active, value: null, ok: false, passed: true, phase: 'steal', ms: now() - S.phaseAt });
+      reveal('none');
+    },
+    next() { if (live() && S.phase === 'intro') { beginReading(); return; } if (live() && S.phase === 'reveal') { if (willEnd()) finish(); else { if (S.qIndex + 1 >= queue.length) { queue.push(spares.shift()); S.total = queue.length; S.overtime = true; } nextQuestion(); } } },
+    willEnd: () => S.phase === 'reveal' && willEnd(),
+    skip() { if (live() && ['reading', 'open', 'answering', 'steal'].includes(S.phase)) reveal('skipped'); },
+    togglePause() {
+      if (S.phase === 'idle' || S.phase === 'over') return;
+      if (!S.paused) { S.remaining = S.deadline ? Math.max(0, S.deadline - now()) : 0; pausedAt = now(); S.paused = true; }
+      else {
+        const shift = now() - pausedAt;
+        if (S.deadline) S.deadline += shift;
+        S.lockedUntil = S.lockedUntil.map(t => t ? t + shift : 0); S.openAt += shift; S.acceptFrom += shift; S.phaseAt += shift;
+        S.paused = false;
+      }
+      emit('pause');
+    },
+    adjust(team, delta) { if (S.phase === 'idle') return; S.scores[team] = Math.max(0, S.scores[team] + delta); emit('adjust', { team }); },
+    end() { if (S.phase !== 'idle' && S.phase !== 'over') finish(); }
+  };
+}
+/*</pure>*/
+
+/* ==========================================================================
+   7. TEXT (EN / 中文)
+   ========================================================================== */
+const TEXT = {
+  en: {
+    title: '1v1 Maths Buzzer', tagline: 'Two teams, one question. Buzz first, then answer correctly to score.',
+    teamA: 'Team A', teamB: 'Team B', start: 'Start match',
+    rules: 'Match rules', winQuestions: 'Fixed number of questions', winTarget: 'First to a target score',
+    questionCount: 'Questions per match', targetScore: 'Target score', suddenDeath: 'Extra question if the match ends level',
+    timing: 'Timing (seconds)', readDelay: 'Reading time before buzzers open', buzzTime: 'Time to buzz', answerTime: 'Time to answer after buzzing',
+    stealTime: 'Time for the steal', falseStartLock: 'Lock-out for buzzing too early',
+    scoring: 'Scoring', pointsCorrect: 'Correct answer', pointsSteal: 'Correct steal', wrongPenalty: 'Deducted for a wrong answer after buzzing',
+    optSteal: 'After a wrong answer, the other team may steal',
+    options: 'Options', optShuffleQ: 'Shuffle question order', optShuffleC: 'Shuffle the choices', optHide: 'Show choices only after someone buzzes', optSound: 'Sound effects',
+    keysHelp: 'Buzz: A for the left team, L for the right team, or tap the buzzer. Choices: 1 to 4, or tap. Number answers: type, then Enter. Next question: Space.',
+    srcBox: 'Box Sum puzzles (a fresh set every match)', srcBank: 'Question bank (multiple choice and number answers)',
+    srcCubes: 'Count the Cubes (a fresh set every match)', cubeLevel: 'Cube level',
+    orderLabel: 'When several kinds are ticked', orderRoundsOpt: 'Play in rounds, one kind at a time', orderTurnsOpt: 'Kinds take turns, question by question',
+    roundOf: 'Round {n} of {of}', roundTag: 'Round {n}: {kind}', roundQs: '{n} questions in this round', startRound: 'Start round',
+    introBox: 'Count the rectangles whose numbers add up to the target. Buzz when you have the number.',
+    introCubes: 'Count the cubes in the pile. Every stack goes down to the floor. Buzz when you have the number.',
+    introPoker: 'Memorise the cards. Buzz to pick first. Each team picks 2 cards, and the stronger hand with the community cards wins.',
+    introCode: '26 cards (A–Z) with numbers, colors and shapes. Deduce the unique 4 cards that fit every clue, then buzz and submit.',
+    introBank: 'Buzz first, then answer.', noteRounds: 'Played in {r} rounds.', noteTurns: 'The kinds take turns.',
+    srcPoker: 'Memory Poker (a fresh deal every question)', pokerLevel: 'Memory Poker level', pokerTime: 'Memory Poker: seconds to memorise the cards',
+    pk1: 'Easy (8 cards)', pk2: 'Normal (12 cards)', pk3: 'Hard (16 cards, as in the original)', kindPoker: 'Memory Poker',
+    srcCode: 'Secret Code (a fresh deduction puzzle every question)', codeLevel: 'Secret Code level', codeTime: 'Secret Code: seconds to deduce before buzzing',
+    sc1: 'Easy (friendly clues + color/shape counts)', sc2: 'Normal (show-style clues, count A–Z yourself)', sc3: 'Hard (differences, products and ranks)', kindCode: 'Secret Code',
+    codeBuzz: 'Crack the code, then buzz', scClues: 'Clues', scCode: 'Your 4-card code', scHint: 'Tap 4 cards or type 4 letters (A–Z), then Enter',
+    scClear: 'Clear', scSubmit: 'Submit code', scCountsTitle: 'Counts in A–Z',
+    scColors: { red: 'red', yellow: 'yellow', blue: 'blue', green: 'green', purple: 'purple' },
+    scShapes: { circle: 'circle', triangle: 'triangle', diamond: 'diamond', square: 'square', star: 'star' },
+    scPos: ['lowest', '2nd-lowest', '3rd-lowest', 'highest'],
+    scRank: ['most common', '2nd most common', '3rd most common', '2nd least common', 'least common'],
+    scClue: {
+      sum: 'The 4 numbers add up to {v}', sumLe: 'Sum of the 4 numbers ≤ {v}', sumGe: 'Sum of the 4 numbers ≥ {v}',
+      colorKindsAll: 'All 4 cards have different colors', colorKindsOne: 'All 4 cards have the same color', colorKinds: 'The 4 cards use {v} colors',
+      shapeKindsAll: 'All 4 cards have different shapes', shapeKindsOne: 'All 4 cards have the same shape', shapeKinds: 'The 4 cards use {v} shapes',
+      range: 'Highest − lowest number = {v}', endsLe: 'Highest + lowest number ≤ {v}', endsGe: 'Highest + lowest number ≥ {v}',
+      diff: 'The {j} − {i} number = {v}', pairSumLe: 'The {i} + {j} number ≤ {v}', pairSumGe: 'The {i} + {j} number ≥ {v}',
+      productLe: 'The {i} × {j} number ≤ {v}', productGe: 'The {i} × {j} number ≥ {v}',
+      rankColor: 'The {p} card has the {r} color in A–Z', rankShape: 'The {p} card has the {r} shape in A–Z'
+    },
+    memorise: 'Memorise the cards', pickBuzz: 'Buzz to pick first', pickFirst: '{team} picks first', pickSecond: '{team} picks second', samePair: 'That is the other team\'s pair. Change at least one card.',
+    oDuel: '{team} wins the hand  +{p}', oTie: 'Equal hands: no points', rDuel: 'won the hand', rTie: 'equal hands', noPick: 'did not pick', bestPossible: 'Strongest possible:', community: 'Community cards', pickHint: 'Tap 2 face-down cards',
+    pickSubmit: 'Play these 2 cards', ways: 'Pairs of cards that reach this type: {n}', handsTitle: 'Hands, strongest first',
+    cv1: 'Easy (3×3 base, up to 3 high)', cv2: 'Normal (4×4 base, up to 4 high)', cv3: 'Hard (5×5 base, up to 5 high)', cv4: 'Expert (6×6 base, up to 6 high)',
+    cubeRule: 'Cubes never float and there are no holes: every stack goes down to the floor. Drag the pile to turn it.',
+    topView: 'Cubes in each stack, seen from above', autoOn: 'Auto-rotate on', autoOff: 'Auto-rotate off',
+    srcNone: 'Tick at least one kind of question.', kindBox: 'Box Sum', kindCubes: 'Count the Cubes', kindBank: 'Question bank',
+    startNoteMix: '{n} questions: {kinds}.', startNoteMixT: '{kinds}. First to {p} points.',
+    boxLevel: 'Box Sum level', boxTime: 'Counting puzzles: seconds to count before buzzing',
+    lvRamp: 'Easy to hard', lv1: 'Easy (3×3)', lv2: 'Normal (4×4)', lv3: 'Hard (4×5, negative numbers)', lv4: 'Expert (5×5, negatives and gaps)',
+    boxRule: 'A blank cell counts as 0. A single cell is a rectangle. Rectangles may overlap.',
+    startNoteBox: '{n} Box Sum puzzles, {t} s to count.', startNoteBoxT: 'Box Sum puzzles, first to {p} points.',
+    countBuzz: 'Count, then buzz', solution: 'Matching rectangles', target: 'Target',
+    bank: 'Questions', bankDemo: 'Demo set: {n} sample questions. Replace them with your own.', bankCustom: '{title}: {n} questions loaded.',
+    bankAvail: '{n} questions match the chosen topics.', topicsHelp: 'Topics to include (none selected = all):',
+    importTitle: 'Import questions (JSON)', importLoad: 'Load pasted JSON', importFile: 'Choose a .json file', copyTemplate: 'Copy format template', useDemo: 'Back to demo set',
+    copied: 'Template copied.', copyFail: 'Copy was blocked, so the template is in the box above. Select it and copy.',
+    importOk: 'Loaded {n} questions.', importSkipped: '{n} skipped:', importNone: 'No valid questions found.', importBadJson: 'This is not valid JSON: {e}',
+    noQuestions: 'No questions match these topics. Select more topics.',
+    startNoteQ: '{n} questions, {t} s to answer.', startNoteT: 'First to {p} points, up to {n} questions.',
+    qOf: 'Q {n} / {total}', qN: 'Q {n}', overtime: 'Extra question', modeTarget: 'First to {p}', modeQuestions: '{p} pts each',
+    pause: 'Pause', resume: 'Resume', soundOn: 'Sound on', soundOff: 'Sound off', fullscreen: 'Full screen', quit: 'End match', quitSure: 'Tap again to end',
+    buzz: 'Buzz', tooEarly: 'Too early', answeringShort: 'Your turn',
+    getReady: 'Get ready', readQ: 'Read the question', buzzNow: 'Buzz now', answering: '{team} to answer', stealing: '{team} can steal', paused: 'Paused',
+    oCorrect: '{team} correct  +{p}', oSteal: '{team} steals  +{p}', oNone: 'No points this time', oNobuzz: 'Nobody buzzed', oSkipped: 'Question skipped',
+    answer: 'Answer', submit: 'Submit', pass: 'Pass', next: 'Next question', seeResult: 'See the result', skip: 'Skip question',
+    typeHint: 'Type the answer after you buzz', choicesHidden: 'Choices appear after the buzz',
+    triedWrong: '{team} answered {v}', triedTimeout: '{team} ran out of time', triedPass: '{team} passed', pts: '{p} pts',
+    finalScore: 'Final score', wins: '{team} wins', draw: 'It is a draw', again: 'Play again', backSetup: 'Change settings',
+    logQ: 'Question', logBuzz: 'First buzz', logResult: 'Result', logNoBuzz: 'no buzz',
+    sfxBuzz: 'BAM!', sfxCorrect: 'NICE!', sfxWrong: 'MISS…',
+    rCorrect: 'correct', rSteal: 'stolen', rNone: 'no points', rSkipped: 'skipped'
+  },
+  zh: {
+    title: '數學搶答對決', tagline: '兩隊對賽，同一條題目。先搶到，再答對，才得分。',
+    teamA: '甲隊', teamB: '乙隊', start: '開始比賽',
+    rules: '賽制', winQuestions: '固定題數', winTarget: '先達目標分',
+    questionCount: '每場題數', targetScore: '目標分', suddenDeath: '完場同分時加賽一題',
+    timing: '時間（秒）', readDelay: '開放搶答前的讀題時間', buzzTime: '搶答時限', answerTime: '搶答後的作答時限',
+    stealTime: '對方補答時限', falseStartLock: '偷步的鎖定時間',
+    scoring: '計分', pointsCorrect: '答對', pointsSteal: '補答答對', wrongPenalty: '搶答後答錯扣分',
+    optSteal: '答錯後，對方可以補答',
+    options: '選項', optShuffleQ: '隨機題目次序', optShuffleC: '隨機選項次序', optHide: '有人搶答後才顯示選項', optSound: '音效',
+    keysHelp: '搶答：左隊按 A，右隊按 L，或直接點按搶答掣。選擇題：按 1 至 4 或點選。數字題：輸入後按 Enter。下一題：空白鍵。',
+    srcBox: '數框題（每場自動出新題）', srcBank: '題庫（選擇題及數字題）',
+    srcCubes: '數方塊（每場自動出新題）', cubeLevel: '數方塊難度',
+    orderLabel: '剔選多款題目時', orderRoundsOpt: '分回合，每回合一款', orderTurnsOpt: '各款逐題輪流出',
+    roundOf: '第 {n} 回合（共 {of} 回合）', roundTag: '第 {n} 回合：{kind}', roundQs: '本回合共 {n} 題', startRound: '開始回合',
+    introBox: '數出有多少個長方形，框內數字的總和等於目標數。數好就搶答，再輸入個數。',
+    introCubes: '數出這堆方塊共有多少個。每一疊都由地面疊起。數好就搶答，再輸入個數。',
+    introPoker: '先記住每張牌的位置。搶答的一隊先選牌。兩隊各選 2 張，連同公牌，牌型較大的一隊勝出。',
+    introCode: 'A 到 Z 共 26 張卡，每張有數字、顏色同形狀。根據線索推理出唯一符合的 4 張卡，計到就搶答提交。',
+    introBank: '先搶答，再作答。', noteRounds: '分 {r} 個回合進行。', noteTurns: '各款輪流出題。',
+    srcPoker: '記憶撲克（每題重新發牌）', pokerLevel: '記憶撲克難度', pokerTime: '記憶撲克：記牌時限（秒）',
+    pk1: '初級（8 張）', pk2: '中級（12 張）', pk3: '高級（16 張，與原版相同）', kindPoker: '記憶撲克',
+    srcCode: '秘密代碼（每場自動出新題）', codeLevel: '秘密代碼難度', codeTime: '秘密代碼：搶答前的推理時限（秒）',
+    sc1: '初級（較直接線索＋顯示色形張數）', sc2: '中級（節目標準線索，需自行數牌）', sc3: '高級（差、乘積、名次推理）', kindCode: '秘密代碼',
+    codeBuzz: '破解代碼後搶答', scClues: '線索', scCode: '代碼欄（4 張卡）', scHint: '點選 4 張卡或直接輸入 4 個字母（A–Z），按 Enter 提交',
+    scClear: '清除', scSubmit: '提交代碼', scCountsTitle: 'A–Z 顏色／形狀張數',
+    scColors: { red: '紅色', yellow: '黃色', blue: '藍色', green: '綠色', purple: '紫色' },
+    scShapes: { circle: '圓形', triangle: '三角形', diamond: '菱形', square: '方形', star: '星形' },
+    scPos: ['最小', '第二小', '第三小', '最大'],
+    scRank: ['最多', '第二多', '第三多', '第二少', '最少'],
+    scClue: {
+      sum: '四張卡的數字加起來是 {v}', sumLe: '四張卡的數字加起來 ≤ {v}', sumGe: '四張卡的數字加起來 ≥ {v}',
+      colorKindsAll: '四張卡的顏色全都不一樣', colorKindsOne: '四張卡都是同一種顏色', colorKinds: '四張卡用了 {v} 種顏色',
+      shapeKindsAll: '四張卡的形狀全都不一樣', shapeKindsOne: '四張卡都是同一種形狀', shapeKinds: '四張卡用了 {v} 種形狀',
+      range: '數字最大和最小的差是 {v}', endsLe: '數字最大和最小加起來 ≤ {v}', endsGe: '數字最大和最小加起來 ≥ {v}',
+      diff: '數字{i}和{j}的兩張差 {v}', pairSumLe: '數字{i}和{j}的兩張加起來 ≤ {v}', pairSumGe: '數字{i}和{j}的兩張加起來 ≥ {v}',
+      productLe: '數字{i}和{j}的兩張乘起來 ≤ {v}', productGe: '數字{i}和{j}的兩張乘起來 ≥ {v}',
+      rankColor: '數字{p}那張的顏色，是 A–Z 裡{r}的顏色', rankShape: '數字{p}那張的形狀，是 A–Z 裡{r}的形狀'
+    },
+    memorise: '記住每張牌的位置', pickBuzz: '搶答的一隊先選牌', pickFirst: '{team}先選牌', pickSecond: '{team}後選牌', samePair: '這是對方選的兩張，請最少換一張。',
+    oDuel: '{team}牌型較大 +{p}', oTie: '牌型一樣大，不計分', rDuel: '牌型較大', rTie: '平手', noPick: '沒有選牌', bestPossible: '最大可以做到：', community: '公牌', pickHint: '點選 2 張蓋住的牌',
+    pickSubmit: '打出這 2 張', ways: '可以組成這個牌型的選法：{n} 組', handsTitle: '牌型（由大到小）',
+    cv1: '初級（3×3 底，最高 3 層）', cv2: '中級（4×4 底，最高 4 層）', cv3: '高級（5×5 底，最高 5 層）', cv4: '專家（6×6 底，最高 6 層）',
+    cubeRule: '方塊不會懸空，也沒有空洞，每一疊都由地面疊起。可以拖動方塊堆來轉動。',
+    topView: '從上面看，每一疊的方塊數', autoOn: '自動旋轉：開', autoOff: '自動旋轉：關',
+    srcNone: '請最少選一種題目。', kindBox: '數框題', kindCubes: '數方塊', kindBank: '題庫',
+    startNoteMix: '共 {n} 題：{kinds}。', startNoteMixT: '{kinds}。先取 {p} 分者勝。',
+    boxLevel: '數框題難度', boxTime: '點算題：搶答前的點算時限（秒）',
+    lvRamp: '由淺入深', lv1: '初級（3×3）', lv2: '中級（4×4）', lv3: '高級（4×5，有負數）', lv4: '專家（5×5，有負數及缺格）',
+    boxRule: '空格當 0。單獨一格也算一個長方形。長方形可以重疊。',
+    startNoteBox: '共 {n} 題數框題，點算時限 {t} 秒。', startNoteBoxT: '數框題，先取 {p} 分者勝。',
+    countBuzz: '數好就搶答', solution: '符合的長方形', target: '目標',
+    bank: '題目', bankDemo: '示範題庫：{n} 題樣本題，請換成正式題目。', bankCustom: '{title}：已載入 {n} 題。',
+    bankAvail: '符合所選課題的題目有 {n} 題。', topicsHelp: '要包括的課題（不選即全部）：',
+    importTitle: '匯入題目（JSON）', importLoad: '載入貼上的 JSON', importFile: '選擇 .json 檔案', copyTemplate: '複製格式範本', useDemo: '改回示範題庫',
+    copied: '已複製範本。', copyFail: '未能自動複製，範本已放在上面的方格，請自行選取複製。',
+    importOk: '已載入 {n} 題。', importSkipped: '有 {n} 題被略過：', importNone: '找不到有效的題目。', importBadJson: 'JSON 格式有錯：{e}',
+    noQuestions: '沒有題目符合所選課題，請多選一些課題。',
+    startNoteQ: '共 {n} 題，作答時限 {t} 秒。', startNoteT: '先取 {p} 分者勝，最多 {n} 題。',
+    qOf: '第 {n} / {total} 題', qN: '第 {n} 題', overtime: '加賽題', modeTarget: '先取 {p} 分', modeQuestions: '每題 {p} 分',
+    pause: '暫停', resume: '繼續', soundOn: '音效開', soundOff: '音效關', fullscreen: '全螢幕', quit: '結束比賽', quitSure: '再按一次確認',
+    buzz: '搶答', tooEarly: '偷步', answeringShort: '請作答',
+    getReady: '準備', readQ: '請看題目', buzzNow: '搶答開始', answering: '{team}作答', stealing: '{team}補答機會', paused: '已暫停',
+    oCorrect: '{team}答對 +{p}', oSteal: '{team}補答成功 +{p}', oNone: '本題無人得分', oNobuzz: '無人搶答', oSkipped: '已跳過此題',
+    answer: '答案', submit: '提交', pass: '放棄', next: '下一題', seeResult: '查看賽果', skip: '跳過此題',
+    typeHint: '搶答後才可輸入答案', choicesHidden: '搶答後才顯示選項',
+    triedWrong: '{team}答 {v}', triedTimeout: '{team}超時', triedPass: '{team}放棄', pts: '{p} 分',
+    finalScore: '最終比分', wins: '{team}勝出', draw: '打成平手', again: '再玩一次', backSetup: '返回設定',
+    logQ: '題目', logBuzz: '最先搶答', logResult: '結果', logNoBuzz: '無人搶答',
+    sfxBuzz: 'ドン！', sfxCorrect: '正解！', sfxWrong: '殘念…',
+    rCorrect: '答對', rSteal: '補答成功', rNone: '無人得分', rSkipped: '跳過'
+  }
+};
+
+/* ==========================================================================
+   8. SOUND + STORAGE
+   ========================================================================== */
+const Sound = {
+  ctx: null, on: true,
+  init() { try { this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.resume) this.ctx.resume().catch(() => {}); } catch (e) { this.ctx = null; } },
+  tone(freq, dur = 0.12, type = 'sine', when = 0, vol = 0.16) {
+    if (!this.on || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime + when, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + dur + 0.02);
+    } catch (e) {}
+  },
+  play(name, team) {
+    switch (name) {
+      case 'open': this.tone(880, 0.18, 'triangle'); break;
+      case 'buzz': this.tone(team === 0 ? 392 : 523, 0.22, 'square', 0, 0.12); break;
+      case 'early': this.tone(160, 0.2, 'sawtooth', 0, 0.1); break;
+      case 'correct': [523, 659, 784].forEach((f, i) => this.tone(f, 0.16, 'triangle', i * 0.1)); break;
+      case 'wrong': this.tone(140, 0.4, 'sawtooth', 0, 0.12); break;
+      case 'tick': this.tone(1000, 0.05, 'sine', 0, 0.08); break;
+      case 'over': [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.25, 'triangle', i * 0.14)); break;
+    }
+  }
+};
+const Store = {
+  get(k) { try { const v = localStorage.getItem('mathsbuzzer.' + k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
+  set(k, v) { try { if (v === null) localStorage.removeItem('mathsbuzzer.' + k); else localStorage.setItem('mathsbuzzer.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+/* ==========================================================================
+   9. UI
+   ========================================================================== */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const engine = createEngine();
+let settings = { ...DEFAULTS };
+const Bank = { raw: DEMO_BANK, title: '', questions: [], isDemo: true };
+const ui = { screen: 'setup', entry: '', lastSec: null, revealAt: 0, quitArmed: 0, sol: { idx: 0, pinned: false, at: 0 },
+  picks: [],
+  cube: { yaw: 0.62, pitch: 0.62, auto: !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches), drag: null, hold: 0, last: 0 } };
+
+const L = key => (TEXT[settings.lang] || TEXT.en)[key] ?? TEXT.en[key] ?? key;
+const T = text => pickLang(text, settings.lang);
+const teamName = t => (settings.teamNames[t] || '').trim() || L(t ? 'teamB' : 'teamA');
+const NUM_FIELDS = ['codeTime', 'pokerTime', 'boxTime', 'questionCount', 'targetScore', 'readDelay', 'buzzTime', 'answerTime', 'stealTime', 'falseStartLock', 'pointsCorrect', 'pointsSteal', 'wrongPenalty'];
+const BOOL_FIELDS = ['suddenDeath', 'steal', 'shuffleQuestions', 'shuffleChoices', 'hideChoices', 'sound'];
+
+function show(screen) {
+  ui.screen = screen;
+  $$('.screen').forEach(el => { el.hidden = el.id !== screen; });
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  window.scrollTo(0, 0);
+}
+function loadBank(raw, isDemo) {
+  const res = normaliseBank(raw);
+  if (!res.questions.length) return res;
+  Bank.raw = raw; Bank.questions = res.questions; Bank.title = res.title; Bank.isDemo = isDemo;
+  const known = new Set(Bank.questions.map(topicKey));
+  settings.topics = settings.topics.filter(t => known.has(t));
+  return res;
+}
+
+/* ---- setup screen ---- */
+function applyText() {
+  document.documentElement.lang = settings.lang === 'zh' ? 'zh-Hant' : 'en';
+  $$('[data-i18n]').forEach(el => { el.textContent = L(el.dataset.i18n); });
+  $$('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === settings.lang)));
+  $('#name0').placeholder = L('teamA'); $('#name1').placeholder = L('teamB');
+  renderBankInfo();
+}
+function settingsToForm() {
+  $('#name0').value = settings.teamNames[0]; $('#name1').value = settings.teamNames[1];
+  NUM_FIELDS.forEach(k => { $('#' + k).value = settings[k]; });
+  BOOL_FIELDS.forEach(k => { $('#' + k).checked = !!settings[k]; });
+  $('#winQ').checked = settings.winMode === 'questions'; $('#winT').checked = settings.winMode === 'target';
+  $('#srcBox').checked = !!settings.sources.boxsum; $('#srcCubes').checked = !!settings.sources.cubes; $('#srcPoker').checked = !!settings.sources.poker; $('#srcCode').checked = !!settings.sources.secretcode; $('#srcBank').checked = !!settings.sources.bank;
+  $('#boxLevel').value = String(settings.boxLevel); $('#cubeLevel').value = String(settings.cubeLevel); $('#pokerLevel').value = String(settings.pokerLevel); $('#codeLevel').value = String(settings.codeLevel);
+  $('#order').value = settings.order === 'alternate' ? 'alternate' : 'rounds';
+}
+function formToSettings() {
+  settings.teamNames = [$('#name0').value, $('#name1').value];
+  NUM_FIELDS.forEach(k => {
+    const el = $('#' + k), v = Number(el.value);
+    if (el.value !== '' && Number.isFinite(v)) settings[k] = clamp(v, Number(el.min), Number(el.max));
+  });
+  BOOL_FIELDS.forEach(k => { settings[k] = $('#' + k).checked; });
+  settings.winMode = $('#winT').checked ? 'target' : 'questions';
+  settings.sources = { boxsum: $('#srcBox').checked, cubes: $('#srcCubes').checked, poker: $('#srcPoker').checked, secretcode: $('#srcCode').checked, bank: $('#srcBank').checked };
+  settings.boxLevel = $('#boxLevel').value; settings.cubeLevel = $('#cubeLevel').value; settings.pokerLevel = $('#pokerLevel').value; settings.codeLevel = $('#codeLevel').value; settings.order = $('#order').value;
+  Store.set('settings', settings);
+  renderBankInfo();
+}
+function bankPoolSize() { return settings.topics.length ? Bank.questions.filter(q => settings.topics.includes(topicKey(q))).length : Bank.questions.length; }
+function poolSize() {
+  const s = settings.sources;
+  if (s.boxsum || s.cubes || s.poker || s.secretcode) return 200;
+  return s.bank ? bankPoolSize() : 0;
+}
+const KIND_TEXT = { boxsum: 'kindBox', cubes: 'kindCubes', poker: 'kindPoker', secretcode: 'kindCode', bank: 'kindBank' };
+const INTRO_TEXT = { boxsum: 'introBox', cubes: 'introCubes', poker: 'introPoker', secretcode: 'introCode', bank: 'introBank' };
+/* "20 questions: Box Sum 7, Count the Cubes 7, Memory Poker 6. Played in 3 rounds." */
+function mixNote() {
+  const plan = planKinds(settings, bankPoolSize()), counts = {};
+  plan.forEach(k => { counts[k] = (counts[k] || 0) + 1; });
+  const used = KIND_ORDER.filter(k => counts[k]), zh = settings.lang === 'zh';
+  const note = fmt(L('startNoteMix'), { n: plan.length, kinds: used.map(k => L(KIND_TEXT[k]) + ' ' + counts[k]).join(zh ? '、' : ', ') });
+  return used.length < 2 ? note : note + (zh ? '' : ' ') + (usesRounds(settings) ? fmt(L('noteRounds'), { r: used.length }) : L('noteTurns'));
+}
+function renderBankInfo() {
+  const n = Bank.questions.length;
+  $('#bankLine').textContent = Bank.isDemo ? fmt(L('bankDemo'), { n }) : fmt(L('bankCustom'), { title: Bank.title || L('bank'), n });
+  const topics = [...new Set(Bank.questions.map(topicKey).filter(Boolean))];
+  $('#topicBox').hidden = topics.length < 2 || !settings.sources.bank;
+  $('#topicChips').innerHTML = topics.map(t => '<button type="button" class="chip" data-topic="' + esc(t) + '" aria-pressed="' + settings.topics.includes(t) + '">' + esc(t) + '</button>').join('');
+  $('#useDemo').hidden = Bank.isDemo;
+  const avail = poolSize(), used = settings.winMode === 'target' ? avail : Math.min(avail, settings.questionCount);
+  const so = settings.sources, generated = so.boxsum || so.cubes || so.poker || so.secretcode;
+  $('#boxLevel').disabled = !so.boxsum; $('#cubeLevel').disabled = !so.cubes; $('#boxTime').disabled = !(so.boxsum || so.cubes);
+  $('#pokerLevel').disabled = !so.poker; $('#pokerTime').disabled = !so.poker;
+  $('#codeLevel').disabled = !so.secretcode; $('#codeTime').disabled = !so.secretcode;
+  $('#order').disabled = activeKinds(settings).length < 2 || settings.winMode === 'target';
+  const kinds = [so.boxsum && L('kindBox'), so.cubes && L('kindCubes'), so.poker && L('kindPoker'), so.secretcode && L('kindCode'), so.bank && L('kindBank')].filter(Boolean).join(settings.lang === 'zh' ? '、' : ', ');
+  $('#startNote').textContent = !kinds ? L('srcNone') : avail === 0 ? L('noQuestions')
+    : generated ? (settings.winMode === 'target' ? fmt(L('startNoteMixT'), { kinds, p: settings.targetScore }) : mixNote())
+    : settings.winMode === 'target' ? fmt(L('startNoteT'), { p: settings.targetScore, n: used })
+    : fmt(L('startNoteQ'), { n: used, t: settings.answerTime });
+  $('#startBtn').disabled = avail === 0;
+  $('#questionCount').disabled = settings.winMode !== 'questions';
+  $('#targetScore').disabled = settings.winMode !== 'target';
+}
+function importJson(text) {
+  const msg = $('#importMsg');
+  let raw;
+  try { raw = JSON.parse(text); }
+  catch (e) { msg.className = 'msg bad'; msg.textContent = fmt(L('importBadJson'), { e: e.message }); return; }
+  const res = loadBank(raw, false);
+  if (!res.questions.length) { msg.className = 'msg bad'; msg.textContent = [L('importNone'), ...res.errors].join('\n'); return; }
+  Store.set('bank', raw);
+  msg.className = res.errors.length ? 'msg bad' : 'msg good';
+  msg.textContent = [fmt(L('importOk'), { n: res.questions.length })].concat(res.errors.length ? [fmt(L('importSkipped'), { n: res.errors.length }), ...res.errors] : []).join('\n');
+  renderBankInfo();
+}
+const TEMPLATE = {
+  title: 'My question set',
+  questions: [
+    { id: 'ex1', type: 'mc', topic: 'Algebra', prompt: 'Expand $(x+2)^2$.', choices: ['$x^2+4$', '$x^2+4x+4$', '$x^2+2x+4$', '$2x+4$'], answer: 'B', points: 10, explain: '$(x+2)^2 = x^2 + 4x + 4$' },
+    { id: 'ex2', type: 'num', topic: 'Number', prompt: { en: 'Evaluate $\\frac{3}{4} \\div \\frac{3}{2}$.', zh: '計算 $\\frac{3}{4} \\div \\frac{3}{2}$。' }, answer: '1/2', simplest: true, time: 15 },
+    { id: 'ex3', type: 'num', topic: 'Geometry', prompt: 'Circle of radius 2 cm. Area to 1 d.p.?', answer: 12.6, tolerance: 0.05, unit: 'cm$^2$' },
+    { id: 'ex4', type: 'boxsum', target: 5, grid: [[5, null, null], [null, 2, 3]], buzzTime: 60 },
+    { id: 'ex5', type: 'cubes', heights: [[3, 2, 1], [2, 1, 0], [1, 0, 0]], buzzTime: 45 },
+    { id: 'ex6', type: 'poker', cards: ['AS', '7D', 'KH', '2C', '9S', '4H', 'JD', '6C'], community: ['AD', 'KC', '5S'], readTime: 20, buzzTime: 30, time: 15 },
+    { id: 'ex7', type: 'secretcode', deck: SC_FALLBACK.deck, clues: SC_FALLBACK.clues, showCounts: true, buzzTime: 90 }
+  ]
+};
+
+function startMatch() {
+  formToSettings();
+  const picked = pickQuestions(Bank.questions, settings);
+  if (!picked.main.length) return;
+  Sound.on = settings.sound; Sound.init();
+  ui.entry = ''; ui.quitArmed = 0;
+  FX.clear();
+  show('game');
+  engine.start({ ...settings, ...FIXED }, picked);
+}
+
+/* ---- game screen ---- */
+function statusOf(S) {
+  if (S.paused) return { text: L('paused'), tone: 'neutral' };
+  switch (S.phase) {
+    case 'countdown': return { text: L('getReady'), tone: 'neutral' };
+    case 'intro': return { text: fmt(L('roundOf'), { n: S.question.round.n, of: S.question.round.of }), tone: 'neutral' };
+    case 'reading': return { text: S.question.type === 'poker' ? L('memorise') : L('readQ'), tone: 'neutral' };
+    case 'open': return { text: S.question.type === 'poker' ? L('pickBuzz') : S.question.type === 'secretcode' ? L('codeBuzz') : (S.question.type === 'boxsum' || S.question.type === 'cubes') ? L('countBuzz') : L('buzzNow'), tone: 'hi' };
+    case 'answering': return { text: fmt(L(S.question.type === 'poker' ? 'pickFirst' : 'answering'), { team: teamName(S.active) }), tone: 't' + S.active };
+    case 'steal': return { text: fmt(L(S.question.type === 'poker' ? 'pickSecond' : 'stealing'), { team: teamName(S.active) }), tone: 't' + S.active };
+    case 'reveal': {
+      const r = S.result;
+      if (r.outcome === 'correct') return { text: fmt(L('oCorrect'), { team: teamName(r.team), p: r.delta[r.team] }), tone: 'good' };
+      if (r.outcome === 'steal') return { text: fmt(L('oSteal'), { team: teamName(r.team), p: r.delta[r.team] }), tone: 'good' };
+      if (r.outcome === 'duel') return { text: fmt(L('oDuel'), { team: teamName(r.team), p: r.delta[r.team] }), tone: 'good' };
+      if (r.outcome === 'tie') return { text: L('oTie'), tone: 'neutral' };
+      if (r.outcome === 'skipped') return { text: L('oSkipped'), tone: 'neutral' };
+      return { text: S.attempts.length ? L('oNone') : L('oNobuzz'), tone: S.attempts.length ? 'bad' : 'neutral' };
+    }
+  }
+  return { text: '', tone: 'neutral' };
+}
+const canAnswer = S => !S.paused && (S.phase === 'answering' || S.phase === 'steal');
+function answerZone(S) {
+  const q = S.question, liveNow = canAnswer(S), shown = S.phase === 'reveal';
+  if (inputOf(q) === 'choice') {
+    if (settings.hideChoices && (S.phase === 'reading' || S.phase === 'open')) return '<div class="placeholder">' + esc(L('choicesHidden')) + '</div>';
+    return '<div class="choices' + (liveNow ? ' is-live' : '') + '">' + q.choices.map((c, i) => {
+      const struck = S.struck.includes(c.key), correct = shown && c.key === q.answer;
+      return '<button type="button" class="choice' + (struck ? ' is-struck' : '') + (correct ? ' is-correct' : '') + '" data-choice="' + i + '"' + (!liveNow || struck ? ' disabled' : '') + '>'
+        + '<span class="lab">' + LABELS[i] + '</span><span class="txt">' + renderText(T(c.text)) + '</span><kbd>' + (i + 1) + '</kbd></button>';
+    }).join('') + '</div>';
+  }
+  if (shown) return '';
+  const keys = ['7', '8', '9', 'back', '4', '5', '6', '-', '1', '2', '3', '/', '0', '.'];
+  const face = { back: '⌫', '-': '−', '/': '∕' };
+  return '<div class="numwrap"><div class="entry" id="entry">' + entryHtml(S) + '</div><div class="keypad">'
+    + keys.map(k => '<button type="button" data-k="' + k + '"' + (liveNow ? '' : ' disabled') + '>' + (face[k] || k) + '</button>').join('')
+    + '<button type="button" class="go" id="submitBtn"' + (liveNow ? '' : ' disabled') + '>' + esc(L('submit')) + '</button></div></div>';
+}
+function entryHtml(S) {
+  const q = S.question, unit = q.unit ? '<span class="unit">' + renderText(T(q.unit)) + '</span>' : '';
+  if (!canAnswer(S)) return '<span class="hint">' + esc(L('typeHint')) + '</span>';
+  return '<span>' + esc(ui.entry.replace(/-/g, '−')) + '</span><span class="caret"></span>' + unit;
+}
+function cellHtml(text) {
+  if (text === '') return '';
+  const neg = text.startsWith('-'), body = neg ? text.slice(1) : text;
+  const parts = body.split('/');
+  return (neg ? '−' : '') + (parts.length === 2 ? '<span class="math"><span class="frac"><span class="n">' + esc(parts[0]) + '</span><span class="d">' + esc(parts[1]) + '</span></span></span>' : esc(body));
+}
+function introHtml(S) {
+  const r = S.question.round;
+  return '<article class="qcard roundcard fx-pop"><span class="rno">' + esc(fmt(L('roundQs'), { n: r.count })) + '</span><h2>' + esc(L(KIND_TEXT[r.kind])) + '</h2><p>' + esc(L(INTRO_TEXT[r.kind])) + '</p></article>'
+    + '<div class="hostrow"><button type="button" class="btn primary" id="nextBtn">' + esc(L('startRound')) + ' <kbd>Space</kbd></button></div>';
+}
+/* ---- Memory Poker ---- */
+function pokerCard(card, opt) {
+  const cls = 'pcard' + (opt.up ? (card.s === 1 || card.s === 2 ? ' red' : '') : ' down') + (opt.cls || '');
+  const face = opt.up ? '<span class="pr">' + (RANK_NAMES[card.r] || card.r) + '</span><span class="ps">' + SUIT_CHARS[card.s] + '</span>' : '';
+  return opt.idx === undefined ? '<span class="' + cls + '"' + (opt.delay ? ' style="animation-delay:' + opt.delay + 'ms"' : '') + '>' + face + '</span>'
+    : '<button type="button" class="' + cls + '" data-card="' + opt.idx + '"' + (opt.live ? '' : ' disabled') + ' style="animation-delay:' + (opt.delay || 0) + 'ms"'
+      + ' aria-label="' + (opt.up ? esc(cardText(card)) : 'card ' + (opt.idx + 1)) + '"' + (opt.up ? '' : ' aria-pressed="' + !!opt.sel + '"') + '>' + face + '</button>';
+}
+function pokerGridHtml(S, ev) {
+  const q = S.question, live = canAnswer(S), reveal = S.phase === 'reveal';
+  const flip = (ev === 'open' || ev === 'reveal' || ev === 'question') ? ' fx-flip' : '';
+  const picked = t => { const a = S.attempts.find(x => x.team === t && Array.isArray(x.value)); return a ? a.value : []; };
+  const won = reveal && S.result.outcome === 'duel' ? picked(S.result.team) : [];
+  // Cards stay face down until both teams have picked: the second team sees where the first team picked, not what.
+  return '<div class="pgrid" style="--cols:' + q.cols + '">' + q.cards.map((card, i) => {
+    const cls = flip + (ui.picks.includes(i) && live ? ' sel' : '') + (picked(0).includes(i) ? ' pick0' : '') + (picked(1).includes(i) ? ' pick1' : '') + (won.includes(i) ? ' hl' : '');
+    return pokerCard(card, { up: S.phase === 'reading' || reveal, idx: i, live, sel: ui.picks.includes(i), cls, delay: flip ? i * 22 : 0 });
+  }).join('') + '</div>';
+}
+function pokerSideHtml(S, ev) {
+  const q = S.question, def = QuestionTypes.poker, reveal = S.phase === 'reveal', hidden = S.phase === 'reading';
+  let h = '<div class="side pokerside"><div class="commun"><p>' + esc(L('community')) + '</p><div class="communrow">'
+    + q.community.map((c, i) => pokerCard(c, { up: !hidden, cls: ev === 'open' ? ' fx-flip' : '', delay: ev === 'open' ? 380 + i * 110 : 0 })).join('') + '</div></div>';
+  if (canAnswer(S)) {
+    const first = S.attempts[0], clash = S.phase === 'steal' && !!(first && first.value) && ui.picks.length === 2 && def.same(first.value, ui.picks);
+    h += '<p class="boxrule">' + esc(L(clash ? 'samePair' : 'pickHint')) + '</p><button type="button" class="btn primary" id="pickBtn"' + (ui.picks.length === 2 && !clash ? '' : ' disabled') + '>' + esc(L('pickSubmit')) + '</button>';
+  }
+  let winCat = -1;
+  if (reveal) {
+    const r = S.result;
+    h += '<div class="reveal">' + S.attempts.map(a => {
+      const won = r.outcome === 'duel' && r.team === a.team;
+      if (won) winCat = def.hand(q, a.value)[0];
+      return '<div class="duelrow' + (won ? ' won' : '') + '"><span class="dot t' + a.team + '"></span>' + esc(teamName(a.team)) + '：'
+        + esc(a.value ? T(def.describe(q, a.value)) : L('noPick')) + (won ? ' ✓' : '') + '</div>';
+    }).join('') + '<div class="tries">' + esc(L('bestPossible')) + ' ' + esc(T(def.describe(q, q.best.top))) + '</div></div>';
+  }
+  const names = POKER_HANDS[settings.lang] || POKER_HANDS.en;
+  h += '<div class="hands"><p>' + esc(L('handsTitle')) + '</p><ol>' + names.map((n, cat) => '<li' + (cat === winCat ? ' class="on"' : '') + '>' + esc(n) + '</li>').reverse().join('') + '</ol></div>';
+  return h + '</div>';
+}
+
+/* ---- Secret Code UI ---- */
+function scShapeSvg(shape, fill) {
+  const s = ' fill="' + fill + '" stroke="#3A1F1A" stroke-width="6" stroke-linejoin="round"';
+  switch (shape) {
+    case 'circle': return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="39"' + s + '/></svg>';
+    case 'triangle': return '<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,10 92,86 8,86"' + s + '/></svg>';
+    case 'diamond': return '<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,8 92,50 50,92 8,50"' + s + '/></svg>';
+    case 'square': return '<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="14" y="14" width="72" height="72" rx="8"' + s + '/></svg>';
+    case 'star': return '<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,6 62,37 95,38 69,59 78,92 50,72 22,92 31,59 5,38 38,37"' + s + '/></svg>';
+  }
+  return '';
+}
+function scCardHtml(card, opt = {}) {
+  const cls = 'sc-card' + (opt.sel ? ' sel' : '') + (opt.hl ? ' hl' : '') + (opt.dim ? ' dim' : '');
+  const inner = '<span class="sc-l">' + card.letter + '</span><span class="sc-s">' + scShapeSvg(card.shape, SC_COLOR_HEX[card.color]) + '</span><span class="sc-n">' + card.n + '</span>';
+  const label = card.letter + ' ' + card.n + ' ' + L('scColors')[card.color] + ' ' + L('scShapes')[card.shape];
+  if (opt.static) return '<span class="' + cls + '" aria-label="' + esc(label) + '">' + inner + '</span>';
+  return '<button type="button" class="' + cls + '" data-sc="' + card.id + '"' + (opt.live ? '' : ' disabled')
+    + (opt.delay ? ' style="animation-delay:' + opt.delay + 'ms"' : '')
+    + ' aria-label="' + esc(label) + '" aria-pressed="' + !!opt.sel + '">' + inner + '</button>';
+}
+function scClueText(clue) {
+  const t = L('scClue'), pos = L('scPos'), rank = L('scRank');
+  if (clue.type === 'colorKinds') return clue.v === 4 ? t.colorKindsAll : clue.v === 1 ? t.colorKindsOne : fmt(t.colorKinds, { v: clue.v });
+  if (clue.type === 'shapeKinds') return clue.v === 4 ? t.shapeKindsAll : clue.v === 1 ? t.shapeKindsOne : fmt(t.shapeKinds, { v: clue.v });
+  return fmt(t[clue.type] || '', { v: clue.v, i: pos[clue.i], j: pos[clue.j], p: pos[clue.p], r: rank[clue.r] });
+}
+function scClueProof(q, clue) {
+  const h = q.answer.map(i => q.deck[i]), ns = h.map(x => x.n), cols = L('scColors'), shps = L('scShapes'), rank = L('scRank');
+  switch (clue.type) {
+    case 'sum': case 'sumLe': case 'sumGe': return ns.join(' + ') + ' = ' + (ns[0] + ns[1] + ns[2] + ns[3]);
+    case 'colorKinds': return [...new Set(h.map(x => cols[x.color]))].join('、') + ' (' + new Set(h.map(x => x.color)).size + ')';
+    case 'shapeKinds': return [...new Set(h.map(x => shps[x.shape]))].join('、') + ' (' + new Set(h.map(x => x.shape)).size + ')';
+    case 'range': return ns[3] + ' − ' + ns[0] + ' = ' + (ns[3] - ns[0]);
+    case 'endsLe': case 'endsGe': return ns[0] + ' + ' + ns[3] + ' = ' + (ns[0] + ns[3]);
+    case 'diff': return ns[clue.j] + ' − ' + ns[clue.i] + ' = ' + (ns[clue.j] - ns[clue.i]);
+    case 'pairSumLe': case 'pairSumGe': return ns[clue.i] + ' + ' + ns[clue.j] + ' = ' + (ns[clue.i] + ns[clue.j]);
+    case 'productLe': case 'productGe': return ns[clue.i] + ' × ' + ns[clue.j] + ' = ' + (ns[clue.i] * ns[clue.j]);
+    case 'rankColor': { const c = h[clue.p]; return c.letter + '(' + c.n + ') = ' + cols[c.color] + ' (' + q.stats.cCount[c.color] + ', ' + rank[clue.r] + ')'; }
+    case 'rankShape': { const c = h[clue.p]; return c.letter + '(' + c.n + ') = ' + shps[c.shape] + ' (' + q.stats.sCount[c.shape] + ', ' + rank[clue.r] + ')'; }
+  }
+  return '';
+}
+function secretBoardHtml(S) {
+  const q = S.question, live = canAnswer(S), reveal = S.phase === 'reveal';
+  return '<div class="sc-grid">' + q.deck.map(card => {
+    const isAns = reveal && q.answer.includes(card.id);
+    const delay = isAns ? q.answer.indexOf(card.id) * 90 : 0;
+    return scCardHtml(card, { live, sel: live && ui.picks.includes(card.id), hl: isAns, dim: reveal && !isAns, delay });
+  }).join('') + '</div>';
+}
+function secretCountsHtml(q) {
+  const cols = L('scColors'), shps = L('scShapes');
+  const cRow = q.stats.cOrder.map(c => '<span class="sc-badge" title="' + esc(cols[c] + ' ' + q.stats.cCount[c]) + '" aria-label="' + esc(cols[c] + ' ' + q.stats.cCount[c]) + '"><i class="sc-sw" style="background:' + SC_COLOR_HEX[c] + '"></i>' + q.stats.cCount[c] + '</span>').join('');
+  const sRow = q.stats.sOrder.map(s => '<span class="sc-badge" title="' + esc(shps[s] + ' ' + q.stats.sCount[s]) + '" aria-label="' + esc(shps[s] + ' ' + q.stats.sCount[s]) + '">' + scShapeSvg(s, '#FFF8EA') + q.stats.sCount[s] + '</span>').join('');
+  return '<div class="sc-counts"><div class="sc-crow">' + cRow + '</div><div class="sc-crow">' + sRow + '</div></div>';
+}
+function secretBarHtml(S) {
+  const q = S.question, live = canAnswer(S);
+  if (S.phase === 'reveal') return revealBox(S);
+  const sorted = [...ui.picks].sort((a, b) => a - b);
+  const slots = [0, 1, 2, 3].map(i => {
+    if (i < sorted.length) return '<div class="sc-slot filled">' + scCardHtml(q.deck[sorted[i]], { live }) + '</div>';
+    return '<div class="sc-slot">' + (i + 1) + '</div>';
+  }).join('');
+  // Show previous wrong attempt during steal without revealing which clues broke
+  const prev = S.attempts.filter(t => !t.ok).map(t => {
+    const team = esc(teamName(t.team));
+    if (t.timeout) return fmt(L('triedTimeout'), { team });
+    const v = QuestionTypes.secretcode.valueLabel(q, t.value);
+    return fmt(L('triedWrong'), { team, v: v ? esc(v.text) : '?' }) + ' ✗';
+  });
+  return '<div class="sc-bar"><div class="sc-bar-top"><div class="sc-slots">' + slots + '</div>'
+    + (live ? '<div class="sc-actions"><button type="button" class="btn primary" id="scSubmitBtn"' + (ui.picks.length === 4 ? '' : ' disabled') + '>' + esc(L('scSubmit')) + '</button>'
+      + '<button type="button" class="btn quiet" id="scClearBtn"' + (ui.picks.length ? '' : ' disabled') + '>' + esc(L('scClear')) + '</button></div>' : '')
+    + '</div>'
+    + (prev.length ? '<div class="sc-tried">' + prev.join(' · ') + '</div>' : '')
+    + '<p class="boxrule">' + esc(L(live ? 'scHint' : 'typeHint')) + '</p></div>';
+}
+function secretSideHtml(S) {
+  const q = S.question, reveal = S.phase === 'reveal';
+  let h = '<div class="side secretside">' + secretBarHtml(S);
+  h += '<div class="sc-clues"><h3>' + esc(L('scClues')) + '</h3><ol>' + q.clues.map((clue, idx) =>
+    '<li' + (reveal ? ' class="ok"' : '') + '><span class="sc-ci">' + (reveal ? '✓' : (idx + 1)) + '</span><span>' + esc(scClueText(clue))
+    + (reveal ? '<span class="sc-proof">' + esc(scClueProof(q, clue)) + '</span>' : '') + '</span></li>'
+  ).join('') + '</ol></div>';
+  return h + '</div>';
+}
+
+/* ---- Count the Cubes: drawn on a canvas so the pile can turn. No 3D library: each stack is three flat faces,
+   painted from the back of the view to the front. ---- */
+const CUBE_COLOURS = { top: '#FFF8EA', x: '#FF9A3C', y: '#E0566A', floor: 'rgba(255,248,234,.55)', line: '#3A1F1A' };
+function cubeHtml() {
+  return '<div class="cubewrap"><canvas id="cubeCanvas" role="img" aria-label="' + esc(L('kindCubes')) + '"></canvas>'
+    + '<button type="button" class="btn quiet" id="spinBtn">' + esc(L(ui.cube.auto ? 'autoOn' : 'autoOff')) + '</button></div>';
+}
+function cubeTopView(q) {
+  const sums = q.heights.map(row => row.reduce((a, b) => a + b, 0));
+  return '<div class="topview"><p>' + esc(L('topView')) + '</p><table>'
+    + q.heights.map((row, r) => '<tr>' + row.map(v => '<td' + (v ? '' : ' class="z"') + '>' + v + '</td>').join('') + '<th>' + sums[r] + '</th></tr>').join('')
+    + '</table><p class="sum">' + sums.join(' + ') + ' = <b>' + esc(q.answer) + '</b></p></div>';
+}
+function drawCubes(cv, heights, yaw, pitch, labels) {
+  const d = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
+  if (!W || !H) return;
+  if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
+  const g = cv.getContext('2d');
+  g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
+  const R = heights.length, C = heights[0].length, maxH = Math.max(1, ...heights.flat());
+  const rad = Math.hypot(R, C) / 2, sp = Math.sin(pitch), cp = Math.cos(pitch), sn = Math.sin(yaw), cs = Math.cos(yaw);
+  const s = Math.min(W / (2 * rad + 0.5), H / (2 * rad * sp + maxH * cp + 0.5));
+  const cx = W / 2, cy = H / 2 + maxH * s * cp / 2;
+  const P = (x, y, z) => { const X = x - C / 2, Y = y - R / 2; return [cx + (X * cs - Y * sn) * s, cy + (X * sn + Y * cs) * s * sp - z * s * cp]; };
+  const quad = (pts, fill) => { g.beginPath(); pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1])); g.closePath(); g.fillStyle = fill; g.fill(); g.stroke(); };
+  const line = (a, b) => { g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); };
+  g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = CUBE_COLOURS.line;
+  g.lineWidth = Math.max(1, s * 0.03);
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) quad([P(c, r, 0), P(c + 1, r, 0), P(c + 1, r + 1, 0), P(c, r + 1, 0)], CUBE_COLOURS.floor);
+  g.lineWidth = Math.max(1.5, s * 0.06);
+  // The viewer stands on the side where (x·sin yaw + y·cos yaw) is largest, so walk each axis towards the viewer.
+  const xs = Array.from({ length: C }, (_, i) => i), ys = Array.from({ length: R }, (_, i) => i);
+  if (sn < 0) xs.reverse(); if (cs < 0) ys.reverse();
+  g.font = '700 ' + Math.max(10, s * 0.5) + 'px "Mochiy Pop One","Noto Sans TC",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const c of xs) for (const r of ys) {
+    const h = heights[r][c]; if (!h) continue;
+    const fx = sn >= 0 ? c + 1 : c, fy = cs >= 0 ? r + 1 : r;
+    quad([P(fx, r, 0), P(fx, r + 1, 0), P(fx, r + 1, h), P(fx, r, h)], CUBE_COLOURS.x);
+    quad([P(c, fy, 0), P(c + 1, fy, 0), P(c + 1, fy, h), P(c, fy, h)], CUBE_COLOURS.y);
+    for (let z = 1; z < h; z++) { line(P(fx, r, z), P(fx, r + 1, z)); line(P(c, fy, z), P(c + 1, fy, z)); }
+    quad([P(c, r, h), P(c + 1, r, h), P(c + 1, r + 1, h), P(c, r + 1, h)], CUBE_COLOURS.top);
+    if (labels) { const m = P(c + 0.5, r + 0.5, h); g.fillStyle = CUBE_COLOURS.line; g.fillText(String(h), m[0], m[1]); }
+  }
+}
+function paintCubes() {
+  const cv = $('#cubeCanvas'), S = engine.state();
+  if (cv && S.question && S.question.heights) drawCubes(cv, S.question.heights, ui.cube.yaw, ui.cube.pitch, S.phase === 'reveal');
+}
+function boxGridHtml(q) {
+  return '<div class="boxgrid" id="boxgrid" style="--cols:' + q.grid[0].length + '">' + q.grid.map((row, r) => row.map((cell, c) =>
+    '<span class="cell' + (cell.gap ? ' gap' : cell.text === '' ? ' blank' : '') + '" data-r="' + r + '" data-c="' + c + '">' + cellHtml(cell.text) + '</span>').join('')).join('')
+    + '</div>';
+}
+function paintSolution() {
+  const S = engine.state(), q = S.question;
+  if (!q || q.type !== 'boxsum' || S.phase !== 'reveal' || !q.rects.length) return;
+  ui.sol.idx %= q.rects.length;
+  const [r1, c1, r2, c2] = q.rects[ui.sol.idx];
+  $$('#boxgrid .cell').forEach(el => {
+    const r = Number(el.dataset.r), c = Number(el.dataset.c), on = r >= r1 && r <= r2 && c >= c1 && c <= c2;
+    el.style.animationDelay = on ? ((r - r1) + (c - c1)) * 55 + 'ms' : '';
+    el.classList.toggle('hl', on);
+  });
+  $$('[data-sol]').forEach(el => el.setAttribute('aria-pressed', String(Number(el.dataset.sol) === ui.sol.idx)));
+}
+function revealBox(S) {
+  const q = S.question, def = QuestionTypes[q.type], a = def.answerLabel(q);
+  const tries = S.attempts.filter(t => !t.ok).map(t => {
+    const team = esc(teamName(t.team));
+    if (t.timeout) return fmt(L('triedTimeout'), { team });
+    if (t.passed) return fmt(L('triedPass'), { team });
+    const v = def.valueLabel(q, t.value);
+    return fmt(L('triedWrong'), { team, v: v ? (v.label || esc(T(v.text))) : '?' }) + ' ✗';
+  });
+  return '<div class="reveal"><div class="ans"><b>' + esc(L('answer')) + '</b>' + (a.label ? a.label + ' ' : '') + renderText(T(a.text))
+    + (q.unit ? ' ' + renderText(T(q.unit)) : '') + '</div>'
+    + (q.type === 'poker' ? '<div class="tries">' + esc(fmt(L('ways'), { n: q.best.pairs.length })) + '</div>' : '')
+    + (q.type === 'boxsum' && q.rects.length ? '<div class="solchips"><span>' + esc(L('solution')) + '</span>' + q.rects.map((r, i) => '<button type="button" class="chip" data-sol="' + i + '" aria-pressed="false">' + (i + 1) + '</button>').join('') + '</div>' : '')
+    + (q.explain ? '<div class="math-note">' + renderText(T(q.explain)) + '</div>' : '')
+    + (tries.length ? '<div class="tries">' + tries.join(' · ') + '</div>' : '') + '</div>';
+}
+function renderGame(S, ev) {
+  const q = S.question;
+  $('#qcount').textContent = !q ? '' : S.overtime ? L('overtime')
+    : settings.winMode === 'questions' ? fmt(L('qOf'), { n: S.qIndex + 1, total: S.total }) : fmt(L('qN'), { n: S.qIndex + 1 });
+  $('#modeTag').textContent = (q && q.round) ? fmt(L('roundTag'), { n: q.round.n, kind: L(KIND_TEXT[q.round.kind]) }) : settings.winMode === 'target' ? fmt(L('modeTarget'), { p: settings.targetScore }) : fmt(L('modeQuestions'), { p: settings.pointsCorrect });
+  $('#pauseBtn').textContent = S.paused ? L('resume') : L('pause');
+  $('#soundBtn').textContent = Sound.on ? L('soundOn') : L('soundOff');
+  $('#quitBtn').textContent = ui.quitArmed ? L('quitSure') : L('quit');
+
+  for (const t of [0, 1]) {
+    const card = $('.team-card[data-team="' + t + '"]'), buzz = $('.buzz[data-team="' + t + '"]');
+    const holding = (S.phase === 'answering' || S.phase === 'steal') && S.active === t;
+    card.querySelector('.tname').textContent = teamName(t);
+    card.querySelector('.tscore').textContent = S.scores[t];
+    card.classList.toggle('is-active', holding || (S.phase === 'reveal' && S.result.team === t));
+    card.classList.toggle('is-out', S.phase !== 'reveal' && !(q && QuestionTypes[q.type].duel) && S.attempts.some(a => a.team === t && !a.ok));
+    const d = S.phase === 'reveal' ? S.result.delta[t] : 0, chip = card.querySelector('.tdelta');
+    chip.textContent = d > 0 ? '+' + d : d < 0 ? '−' + Math.abs(d) : '';
+    chip.className = 'tdelta' + (d > 0 ? ' plus' : d < 0 ? ' minus' : '');
+    const prog = card.querySelector('.tprog');
+    prog.hidden = settings.winMode !== 'target';
+    prog.firstElementChild.style.width = clamp(S.scores[t] / settings.targetScore * 100, 0, 100) + '%';
+    buzz.classList.toggle('is-live', S.phase === 'open' && !S.paused);
+    buzz.classList.toggle('is-holding', holding);
+    buzz.querySelector('.blabel').textContent = holding ? L('answeringShort') : L('buzz');
+  }
+
+  const arena = $('.arena');
+  if (arena) arena.classList.toggle('wide-stage', !!(q && q.type === 'secretcode' && S.phase !== 'intro' && S.phase !== 'countdown'));
+
+  const st = statusOf(S);
+  const enter = (ev === 'buzz' || ev === 'steal') ? ' fx-cutin-' + S.active : (ev === 'open' || ev === 'reveal' || ev === 'question' || ev === 'round') ? ' fx-pop' : '';
+  let h = '<div class="status' + enter + '" data-tone="' + st.tone + '">' + esc(st.text) + '</div>';
+  if (S.phase === 'countdown') h += '<div class="count" id="count">' + Math.max(1, Math.ceil(engine.remaining() / 1000)) + '</div>';
+  else if (S.phase === 'intro') h += introHtml(S);
+  else if (q) {
+    if (S.phase !== 'reveal') h += '<div class="timer" data-tone="' + st.tone + '"><div class="track"><i id="timerfill"></i></div><b id="timersec"></b></div>';
+    const box = q.type === 'boxsum', cube = q.type === 'cubes', poker = q.type === 'poker', secret = q.type === 'secretcode', puzzle = box || cube || poker || secret;
+    const card = secret
+      ? '<article class="qcard box secret"><div class="qmeta"><span class="sc-qtitle">' + renderText(T(q.prompt)) + '</span><span>' + esc(fmt(L('pts'), { p: q.points ?? settings.pointsCorrect })) + '</span></div>' + secretBoardHtml(S) + '</article>'
+      : '<article class="qcard' + (puzzle ? ' box' : '') + (poker ? ' poker' : '') + '"><div class="qmeta"><span>' + (q.topic ? '<span class="tag">' + esc(T(q.topic)) + '</span>' : '') + '</span><span>'
+        + esc(fmt(L('pts'), { p: q.points ?? settings.pointsCorrect })) + '</span></div><div class="prompt">' + renderText(T(q.prompt)) + '</div>' + (box ? boxGridHtml(q) : cube ? cubeHtml() : poker ? pokerGridHtml(S, ev) : '') + '</article>';
+    h += poker ? '<div class="split">' + card + pokerSideHtml(S, ev) + '</div>'
+      : secret ? '<div class="split secret-split"><div class="sc-main">' + card + ((q.showCounts || S.phase === 'reveal') ? secretCountsHtml(q) : '') + '</div>' + secretSideHtml(S) + '</div>'
+      : (puzzle && S.phase !== 'reveal') ? '<div class="split">' + card + '<div class="side">' + answerZone(S) + '<p class="boxrule">' + esc(L(box ? 'boxRule' : 'cubeRule')) + '</p></div></div>'
+      : (cube && S.phase === 'reveal') ? '<div class="split">' + card + '<div class="side">' + cubeTopView(q) + revealBox(S) + '</div></div>'
+      : card + answerZone(S);
+    if (S.phase === 'reveal' && !cube && !poker && !secret) h += revealBox(S);
+    h += '<div class="hostrow">';
+    if (S.phase === 'reveal') h += '<button type="button" class="btn primary" id="nextBtn">' + esc(engine.willEnd() ? L('seeResult') : L('next')) + ' <kbd>Space</kbd></button>';
+    else {
+      if (S.phase === 'steal') h += '<button type="button" class="btn" id="passBtn">' + esc(L('pass')) + '</button>';
+      h += '<button type="button" class="btn quiet" id="skipBtn">' + esc(L('skip')) + '</button>';
+    }
+    h += '</div>';
+  }
+  $('#stage').innerHTML = h;
+  paintTimer(); paintSolution(); paintCubes();
+}
+function paintTimer() {
+  const S = engine.state(), rem = engine.remaining(), fill = $('#timerfill');
+  if (fill && S.duration > 0) { fill.style.transform = 'scaleX(' + clamp(rem / S.duration, 0, 1) + ')'; $('#timersec').textContent = Math.ceil(rem / 1000); }
+  else if (fill) fill.style.transform = 'scaleX(0)';
+  const count = $('#count');
+  if (count) {
+    const v = String(Math.max(1, Math.ceil(rem / 1000)));
+    if (count.textContent !== v) { count.textContent = v; count.classList.remove('fx-pop'); void count.offsetWidth; count.classList.add('fx-pop'); }
+  }
+  for (const t of [0, 1]) {
+    const buzz = $('.buzz[data-team="' + t + '"]');
+    const locked = !S.paused && (S.phase === 'reading' || S.phase === 'open') && engine.now() < S.lockedUntil[t];
+    if (buzz.classList.contains('is-locked') !== locked) { buzz.classList.toggle('is-locked', locked); buzz.querySelector('.blabel').textContent = locked ? L('tooEarly') : L('buzz'); }
+  }
+  return rem;
+}
+function renderOver(S) {
+  const head = $('#overHead');
+  head.textContent = S.winner === null ? L('draw') : fmt(L('wins'), { team: teamName(S.winner) });
+  if (S.winner === null) head.removeAttribute('data-win'); else head.dataset.win = S.winner;
+  $('#fin0n').textContent = teamName(0); $('#fin1n').textContent = teamName(1);
+  $('#fin0s').textContent = S.scores[0]; $('#fin1s').textContent = S.scores[1];
+  $$('.fin').forEach((el, t) => el.classList.toggle('win', S.winner === t));
+  const word = { correct: L('rCorrect'), steal: L('rSteal'), none: L('rNone'), skipped: L('rSkipped'), duel: L('rDuel'), tie: L('rTie') };
+  const dot = t => '<span class="dot t' + t + '"></span>' + esc(teamName(t));
+  $('#logTable').innerHTML = '<thead><tr><th>#</th><th>' + esc(L('logQ')) + '</th><th>' + esc(L('logBuzz')) + '</th><th>' + esc(L('logResult')) + '</th><th>'
+    + esc(teamName(0)) + '</th><th>' + esc(teamName(1)) + '</th></tr></thead><tbody>'
+    + S.log.map(r => '<tr><td class="num">' + r.n + '</td><td>' + renderText(T(r.prompt)) + '</td><td class="num">'
+      + (r.firstBuzz === null ? esc(L('logNoBuzz')) : dot(r.firstBuzz) + ' · ' + (r.buzzMs / 1000).toFixed(2) + ' s') + '</td><td>'
+      + (r.team === null ? '' : dot(r.team) + ' ') + esc(word[r.outcome]) + '</td>'
+      + [0, 1].map(t => '<td class="num">' + (r.delta[t] > 0 ? '+' + r.delta[t] : r.delta[t] < 0 ? '−' + Math.abs(r.delta[t]) : '0') + '</td>').join('') + '</tr>').join('')
+    + '</tbody>';
+}
+
+/* ---- FX: particles, sound-effect words, shakes, speed lines. Purely visual; the game works without it. ---- */
+const FX = {
+  off: !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches),
+  parts: [], canvas: null, ctx: null, spinAnim: null, rainUntil: 0, last: 0, dirty: false,
+  init() {
+    this.canvas = $('#fx'); this.ctx = this.canvas.getContext('2d');
+    const fit = () => { const d = Math.min(2, window.devicePixelRatio || 1); this.canvas.width = innerWidth * d; this.canvas.height = innerHeight * d; this.ctx.setTransform(d, 0, 0, d, 0, 0); };
+    fit(); window.addEventListener('resize', fit);
+    const lines = $('.speedlines');
+    if (!this.off && lines.animate) { try { this.spinAnim = lines.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 120000, iterations: Infinity }); } catch (e) {} }
+  },
+  spin(rate) { if (this.spinAnim && this.spinAnim.playbackRate !== rate) this.spinAnim.playbackRate = rate; },
+  play(el, frames, opts) { if (this.off || !el || !el.animate) return; try { el.animate(frames, opts); } catch (e) {} },
+  shake(strength) {
+    const frames = [0, 1, 2, 3, 4, 5].map(i => ({ translate: (i % 2 ? -1 : 1) * strength * (1 - i / 6) + 'px ' + (i % 2 ? 1 : -1) * strength * 0.5 * (1 - i / 6) + 'px' }));
+    this.play($('.arena'), frames.concat([{ translate: '0px 0px' }]), { duration: 320 });
+  },
+  sfx(text, x, y, color) {
+    if (this.off) return;
+    const el = document.createElement('div');
+    el.className = 'sfx'; el.textContent = text; el.style.left = clamp(x, 110, innerWidth - 110) + 'px'; el.style.top = Math.max(60, y) + 'px'; el.style.color = color;
+    document.body.appendChild(el); setTimeout(() => el.remove(), 1000);
+  },
+  centre(el) { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; },
+  burst(x, y, n) {
+    if (this.off) return;
+    const cols = ['#FFE45C', '#FFF8EA', '#FF8A2A', '#FFB7A8', '#CF3349'];
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, v = 180 + Math.random() * 420, petal = i % 3 === 0;
+      this.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 160, g: petal ? 260 : 620, drag: petal ? 1.8 : 1.1, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 10,
+        size: petal ? 9 + Math.random() * 7 : 6 + Math.random() * 8, life: 0, max: petal ? 1.8 : 0.9 + Math.random() * 0.5, col: petal ? (i % 2 ? '#FFB7A8' : '#FFF8EA') : cols[i % cols.length], petal });
+    }
+  },
+  rain(ms) { if (!this.off) this.rainUntil = performance.now() + ms; },
+  clear() { this.rainUntil = 0; this.parts = []; },
+  step(now) {
+    const dt = Math.min(0.05, (now - (this.last || now)) / 1000); this.last = now;
+    const c = this.ctx; if (!c) return;
+    if (now < this.rainUntil && this.parts.length < 160 && Math.random() < 0.6) {
+      this.parts.push({ x: Math.random() * innerWidth, y: -20, vx: -40 + Math.random() * 80, vy: 80 + Math.random() * 120, g: 30, drag: 0.2, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 4,
+        size: 9 + Math.random() * 8, life: 0, max: 7, col: Math.random() < 0.5 ? '#FFB7A8' : '#FFF8EA', petal: true });
+    }
+    if (!this.parts.length) { if (this.dirty) { c.clearRect(0, 0, innerWidth, innerHeight); this.dirty = false; } return; }
+    c.clearRect(0, 0, innerWidth, innerHeight); this.dirty = true;
+    this.parts = this.parts.filter(p => {
+      p.life += dt; if (p.life > p.max || p.y > innerHeight + 40) return false;
+      const k = Math.max(0, 1 - p.drag * dt);
+      p.vx *= k; p.vy = p.vy * k + p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+      c.save(); c.globalAlpha = Math.min(1, (p.max - p.life) / 0.35); c.translate(p.x, p.y); c.rotate(p.rot);
+      c.fillStyle = p.col; c.strokeStyle = '#3A1F1A'; c.lineWidth = 2; c.beginPath();
+      if (p.petal) c.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
+      else { for (let j = 0; j < 8; j++) { const r = j % 2 ? p.size * 0.4 : p.size, t = j * Math.PI / 4; c[j ? 'lineTo' : 'moveTo'](Math.cos(t) * r, Math.sin(t) * r); } c.closePath(); }
+      c.fill(); c.stroke(); c.restore();
+      return true;
+    });
+  }
+};
+function playFx(S, ev, data) {
+  const card = t => $('.team-card[data-team="' + t + '"]'), buzzEl = t => $('.buzz[data-team="' + t + '"]');
+  switch (ev) {
+    case 'countdown':
+      [0, 1].forEach(t => {
+        FX.play(card(t), [{ translate: (t ? 160 : -160) + '% 0' }, { translate: '0% 0' }], { duration: 550, easing: 'cubic-bezier(.2,1.2,.4,1)' });
+        FX.play(buzzEl(t), [{ scale: 0 }, { scale: 1 }], { duration: 450, delay: 250, fill: 'backwards', easing: 'cubic-bezier(.2,1.6,.4,1)' });
+      });
+      break;
+    case 'buzz': { const [x, y] = FX.centre(buzzEl(data.team)); FX.sfx(L('sfxBuzz'), x, y - 120, data.team ? 'var(--b)' : 'var(--a-ink)'); FX.shake(9); break; }
+    case 'falseStart':
+    case 'locked': FX.play(buzzEl(data.team), [{ rotate: '0deg' }, { rotate: '-9deg' }, { rotate: '8deg' }, { rotate: '-5deg' }, { rotate: '0deg' }], { duration: 350 }); break;
+    case 'correct': {
+      const score = card(data.team).querySelector('.tscore'), [x, y] = FX.centre(score);
+      FX.burst(x, y, 54); FX.sfx(L('sfxCorrect'), innerWidth / 2, innerHeight * 0.32, 'var(--good)');
+      FX.play(score, [{ scale: 1 }, { scale: 1.5 }, { scale: 0.9 }, { scale: 1 }], { duration: 520, easing: 'ease-out' });
+      break;
+    }
+    case 'wrong':
+    case 'timeout': {
+      const g = $('#game'), [x, y] = FX.centre(card(data.team));
+      g.classList.add('fx-dim'); setTimeout(() => g.classList.remove('fx-dim'), 550);
+      FX.sfx(L('sfxWrong'), x, y - 150, 'var(--ink-soft)'); FX.shake(4);
+      break;
+    }
+  }
+}
+
+engine.on((S, ev, data) => {
+  if (ev === 'buzz' || ev === 'steal' || ev === 'question') { ui.entry = ''; ui.picks = []; }
+  if (ev === 'question') { ui.cube.yaw = 0.62; ui.cube.pitch = 0.62; ui.cube.hold = 0; }
+  if (ev === 'round') ui.revealAt = Date.now();
+  if (ev === 'reveal') { ui.revealAt = Date.now(); ui.sol = { idx: 0, pinned: false, at: Date.now() }; }
+  const sounds = { open: 'open', buzz: 'buzz', falseStart: 'early', locked: 'early', correct: 'correct', wrong: 'wrong', timeout: 'wrong', nobuzz: 'wrong', over: 'over' };
+  if (sounds[ev]) Sound.play(sounds[ev], data && data.team);
+  if (ev === 'over') { renderOver(S); show('over'); FX.rain(6000); FX.burst(innerWidth / 2, innerHeight * 0.3, 70); return; }
+  renderGame(S, ev);
+  playFx(S, ev, data);
+});
+
+/* ==========================================================================
+   10. CONTROLLER + INPUT ADAPTERS
+       Every input source (keyboard, touch, later a remote player) turns into an intent.
+       An intent may carry `team`; without it the answer belongs to whoever holds the buzzer.
+   ========================================================================== */
+const Controller = {
+  intent(i) {
+    const S = engine.state();
+    switch (i.type) {
+      case 'buzz': engine.buzz(i.team); break;
+      case 'choice': {
+        if (!canAnswer(S) || inputOf(S.question) !== 'choice') break;
+        const c = S.question.choices[i.index];
+        if (c && !S.struck.includes(c.key)) engine.answer(c.key, i.team ?? null);
+        break;
+      }
+      case 'char': if (canAnswer(S) && inputOf(S.question) === 'number') { this.edit(i.ch); const el = $('#entry'); if (el) el.innerHTML = entryHtml(S); } break;
+      case 'submit':
+        if (!canAnswer(S)) break;
+        if (inputOf(S.question) === 'number' && ui.entry && ui.entry !== '-') engine.answer(ui.entry, i.team ?? null);
+        else if (inputOf(S.question) === 'cards' && ui.picks.length === 2) engine.answer(ui.picks.slice(), i.team ?? null);
+        else if (inputOf(S.question) === 'secret' && ui.picks.length === 4) engine.answer([...ui.picks].sort((a, b) => a - b), i.team ?? null);
+        break;
+      case 'card':
+        if (!canAnswer(S) || inputOf(S.question) !== 'cards') break;
+        if (ui.picks.includes(i.index)) ui.picks = ui.picks.filter(x => x !== i.index);
+        else { if (ui.picks.length === 2) ui.picks.shift(); ui.picks.push(i.index); }
+        renderGame(S);
+        break;
+      case 'secretCard':
+        if (!canAnswer(S) || inputOf(S.question) !== 'secret') break;
+        if (ui.picks.includes(i.index)) ui.picks = ui.picks.filter(x => x !== i.index);
+        else if (ui.picks.length < 4) ui.picks.push(i.index);
+        renderGame(S);
+        break;
+      case 'secretBack':
+        if (!canAnswer(S) || inputOf(S.question) !== 'secret' || !ui.picks.length) break;
+        ui.picks.pop();
+        renderGame(S);
+        break;
+      case 'secretClear':
+        if (!canAnswer(S) || inputOf(S.question) !== 'secret' || !ui.picks.length) break;
+        ui.picks = [];
+        renderGame(S);
+        break;
+      case 'pass': engine.pass(i.team ?? null); break;
+      case 'next': if ((S.phase === 'reveal' || S.phase === 'intro') && Date.now() - ui.revealAt > FIXED.revealGrace) engine.next(); break;
+      case 'skip': engine.skip(); break;
+      case 'pause': engine.togglePause(); break;
+      case 'mute': Sound.on = !Sound.on; settings.sound = Sound.on; Store.set('settings', settings); renderGame(S); break;
+      case 'fullscreen': try { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (e) {} break;
+      case 'adjust': engine.adjust(i.team, i.delta); break;
+      case 'quit': if (Date.now() - ui.quitArmed < 3000) { ui.quitArmed = 0; engine.end(); } else { ui.quitArmed = Date.now(); renderGame(S); setTimeout(() => { if (ui.quitArmed && Date.now() - ui.quitArmed >= 3000) { ui.quitArmed = 0; if (ui.screen === 'game') renderGame(engine.state()); } }, 3100); } break;
+    }
+  },
+  edit(ch) {
+    let e = ui.entry;
+    if (ch === 'back') e = e.slice(0, -1);
+    else if (ch === '-') e = e.startsWith('-') ? e.slice(1) : '-' + e;
+    else if (e.length >= 12) return;
+    else if (/\d/.test(ch)) e += ch;
+    else if (ch === '.') { const part = e.split('/').pop(); if (!part.includes('.')) e += '.'; }
+    else if (ch === '/') { if (/\d$/.test(e) && !e.includes('/')) e += '/'; }
+    ui.entry = e;
+  }
+};
+
+/* Keyboard adapter — resolves physical e.code as well as e.key so shortcuts still work under Chinese IME (Process) or Caps Lock. */
+function resolveKey(e) {
+  const c = e.code || '';
+  if (/^Key([A-Z])$/.test(c)) return c[3].toLowerCase();
+  if (/^Digit([0-9])$/.test(c)) return c[5];
+  if (/^Numpad([0-9])$/.test(c)) return c[6];
+  if (c === 'Space') return ' ';
+  if (c === 'Enter' || c === 'NumpadEnter') return 'Enter';
+  if (c === 'Backspace') return 'Backspace';
+  if (c === 'Escape') return 'Escape';
+  if (c === 'NumpadDecimal' || c === 'Period') return '.';
+  if (c === 'NumpadDivide' || c === 'Slash') return '/';
+  if (c === 'NumpadSubtract' || c === 'Minus') return '-';
+  return e.key.length === 1 ? e.key.toLowerCase() : e.key;
+}
+window.addEventListener('keydown', e => {
+  if (ui.screen !== 'game' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target instanceof HTMLElement && e.target.matches('input, textarea, select') && e.target.closest('#game')) return;
+  const k = resolveKey(e);
+  const S = engine.state(), answering = canAnswer(S);
+  let intent = null;
+  if (answering && inputOf(S.question) === 'secret') {
+    if (/^[a-z]$/.test(k)) { if (!e.repeat) intent = { type: 'secretCard', index: k.charCodeAt(0) - 97 }; else { e.preventDefault(); return; } }
+    else if (k === 'Backspace') intent = { type: 'secretBack' };
+    else if (k === 'Escape') intent = { type: 'secretClear' };
+    else if (k === 'Enter') { if (!e.repeat) intent = { type: 'submit' }; else { e.preventDefault(); return; } }
+    if (intent) { e.preventDefault(); Controller.intent(intent); }
+    return;
+  }
+  const team = KEYS.buzz.indexOf(k);
+  if (team >= 0) { if (!e.repeat) intent = { type: 'buzz', team }; else { e.preventDefault(); return; } }
+  else if (answering && inputOf(S.question) === 'choice' && /^[1-6]$/.test(k)) { if (!e.repeat) intent = { type: 'choice', index: Number(k) - 1 }; }
+  else if (answering && inputOf(S.question) === 'number' && /^[0-9./-]$/.test(k)) intent = { type: 'char', ch: k };
+  else if (answering && inputOf(S.question) === 'number' && k === 'Backspace') intent = { type: 'char', ch: 'back' };
+  else if (answering && (inputOf(S.question) === 'number' || inputOf(S.question) === 'cards') && k === 'Enter') { if (!e.repeat) intent = { type: 'submit' }; }
+  else if ((k === ' ' || k === 'Enter') && (S.phase === 'reveal' || S.phase === 'intro')) { if (!e.repeat) intent = { type: 'next' }; else { e.preventDefault(); return; } }
+  else if (k === KEYS.pause && !e.repeat) intent = { type: 'pause' };
+  else if (k === KEYS.mute && !e.repeat) intent = { type: 'mute' };
+  else if (k === KEYS.fullscreen && !e.repeat) intent = { type: 'fullscreen' };
+  else if (k === ' ') { e.preventDefault(); return; }
+  if (intent) { e.preventDefault(); Controller.intent(intent); }
+});
+
+/* Turning the cube pile: drag sideways to spin it, up and down to tilt it. */
+$('#stage').addEventListener('pointerdown', e => {
+  if (!(e.target instanceof HTMLElement) || e.target.id !== 'cubeCanvas') return;
+  ui.cube.drag = { x: e.clientX, y: e.clientY };
+  try { e.target.setPointerCapture(e.pointerId); } catch (err) {}
+  e.preventDefault();
+});
+window.addEventListener('pointermove', e => {
+  const dg = ui.cube.drag; if (!dg) return;
+  ui.cube.yaw -= (e.clientX - dg.x) * 0.01;
+  ui.cube.pitch = clamp(ui.cube.pitch + (e.clientY - dg.y) * 0.006, 0.3, 1.25);
+  dg.x = e.clientX; dg.y = e.clientY;
+});
+const endCubeDrag = () => { if (ui.cube.drag) { ui.cube.drag = null; ui.cube.hold = performance.now() + 2500; } };
+window.addEventListener('pointerup', endCubeDrag);
+window.addEventListener('pointercancel', endCubeDrag);
+
+/* Touch / mouse adapter */
+$$('.buzz').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); Controller.intent({ type: 'buzz', team: Number(b.dataset.team) }); }));
+$('#game').addEventListener('click', e => {
+  const btn = e.target.closest('button'); if (!btn) return;
+  if (e.detail > 0) btn.blur();
+  if (btn.dataset.card !== undefined) Controller.intent({ type: 'card', index: Number(btn.dataset.card) });
+  else if (btn.dataset.sc !== undefined) Controller.intent({ type: 'secretCard', index: Number(btn.dataset.sc) });
+  else if (btn.id === 'scClearBtn') Controller.intent({ type: 'secretClear' });
+  else if (btn.id === 'scSubmitBtn') Controller.intent({ type: 'submit' });
+  else if (btn.id === 'pickBtn') Controller.intent({ type: 'submit' });
+  else if (btn.id === 'spinBtn') { ui.cube.auto = !ui.cube.auto; btn.textContent = L(ui.cube.auto ? 'autoOn' : 'autoOff'); }
+  else if (btn.dataset.sol !== undefined) { ui.sol = { idx: Number(btn.dataset.sol), pinned: true, at: Date.now() }; paintSolution(); }
+  else if (btn.dataset.choice !== undefined) Controller.intent({ type: 'choice', index: Number(btn.dataset.choice) });
+  else if (btn.dataset.k !== undefined) Controller.intent({ type: 'char', ch: btn.dataset.k });
+  else if (btn.dataset.adj !== undefined) {
+    const step = Math.max(1, Math.min(settings.pointsCorrect, settings.pointsSteal || settings.pointsCorrect, settings.wrongPenalty || settings.pointsCorrect));
+    Controller.intent({ type: 'adjust', team: Number(btn.closest('.team-card').dataset.team), delta: Number(btn.dataset.adj) * step });
+  }
+  else if (btn.id === 'submitBtn') Controller.intent({ type: 'submit' });
+  else if (btn.id === 'passBtn') Controller.intent({ type: 'pass' });
+  else if (btn.id === 'nextBtn') Controller.intent({ type: 'next' });
+  else if (btn.id === 'skipBtn') Controller.intent({ type: 'skip' });
+  else if (btn.id === 'pauseBtn') Controller.intent({ type: 'pause' });
+  else if (btn.id === 'soundBtn') Controller.intent({ type: 'mute' });
+  else if (btn.id === 'fullBtn') Controller.intent({ type: 'fullscreen' });
+  else if (btn.id === 'quitBtn') Controller.intent({ type: 'quit' });
+});
+
+/* Setup + result wiring */
+$('#settingsForm').addEventListener('input', formToSettings);
+$('#settingsForm').addEventListener('submit', e => e.preventDefault());
+$$('.namein').forEach(el => el.addEventListener('input', formToSettings));
+$$('.lang button').forEach(b => b.addEventListener('click', () => { settings.lang = b.dataset.lang; Store.set('settings', settings); applyText(); }));
+$('#topicChips').addEventListener('click', e => {
+  const chip = e.target.closest('.chip'); if (!chip) return;
+  const t = chip.dataset.topic;
+  settings.topics = settings.topics.includes(t) ? settings.topics.filter(x => x !== t) : [...settings.topics, t];
+  Store.set('settings', settings); renderBankInfo();
+});
+$('#startBtn').addEventListener('click', startMatch);
+$('#importBtn').addEventListener('click', () => importJson($('#importText').value));
+$('#importFile').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then(t => { $('#importText').value = t; importJson(t); }).catch(() => {});
+  e.target.value = '';
+});
+$('#copyTpl').addEventListener('click', () => {
+  const text = JSON.stringify(TEMPLATE, null, 2), msg = $('#importMsg');
+  const fail = () => { $('#importText').value = text; msg.className = 'msg'; msg.textContent = L('copyFail'); };
+  try { navigator.clipboard.writeText(text).then(() => { msg.className = 'msg good'; msg.textContent = L('copied'); }, fail); } catch (e) { fail(); }
+});
+$('#useDemo').addEventListener('click', () => { loadBank(DEMO_BANK, true); Store.set('bank', null); $('#importMsg').textContent = ''; renderBankInfo(); });
+$('#againBtn').addEventListener('click', startMatch);
+$('#backBtn').addEventListener('click', () => { FX.clear(); show('setup'); });
+
+/* Frame loop: drives the engine clock and the timer bar */
+function frame(now) {
+  if (ui.screen === 'game') {
+    engine.tick();
+    const S = engine.state(), rem = paintTimer(), sec = Math.ceil(rem / 1000), live = canAnswer(S), hurry = live && sec <= 3 && sec > 0;
+    if (hurry && sec !== ui.lastSec) Sound.play('tick');
+    ui.lastSec = sec;
+    const tm = $('.timer'); if (tm) tm.classList.toggle('hurry', hurry);
+    FX.spin(S.paused ? 0 : hurry ? 14 : live ? 4 : S.phase === 'open' ? 2 : 1);
+    const t = now || performance.now(), dt = Math.min(0.05, (t - (ui.cube.last || t)) / 1000); ui.cube.last = t;
+    if (ui.cube.auto && !S.paused && !ui.cube.drag && t > ui.cube.hold) ui.cube.yaw += dt * 0.21;
+    paintCubes();
+    if (S.phase === 'reveal' && S.question.type === 'boxsum' && !ui.sol.pinned && S.question.rects.length > 1 && Date.now() - ui.sol.at > 1500) { ui.sol.idx++; ui.sol.at = Date.now(); paintSolution(); }
+  } else FX.spin(1);
+  FX.step(now || performance.now());
+  requestAnimationFrame(frame);
+}
+
+/* ==========================================================================
+   11. BOOT
+   ========================================================================== */
+function boot(saved) {
+  const s = (saved && saved.settings) || Store.get('settings');
+  if (s && typeof s === 'object') settings = { ...DEFAULTS, ...s, teamNames: Array.isArray(s.teamNames) ? s.teamNames.slice(0, 2).map(String) : ['', ''], topics: Array.isArray(s.topics) ? s.topics : [] };
+  // Settings saved before question kinds could be mixed used a single `source`.
+  const so = (s && typeof s === 'object') ? s.sources : null;
+  settings.sources = (so && typeof so === 'object') ? { boxsum: !!so.boxsum, cubes: !!so.cubes, poker: so.poker === undefined ? !!(so.boxsum || so.cubes) : !!so.poker, secretcode: so.secretcode === undefined ? !!(so.boxsum || so.cubes || so.poker) : !!so.secretcode, bank: !!so.bank }
+    : (s && s.source === 'bank') ? { boxsum: false, cubes: false, poker: false, secretcode: false, bank: true } : { ...DEFAULTS.sources };
+  delete settings.source;
+  loadBank(DEMO_BANK, true);
+  const bank = (saved && saved.bank) || Store.get('bank');
+  if (bank) loadBank(bank, false);
+  settingsToForm(); applyText(); show('setup');
+  FX.init();
+  requestAnimationFrame(frame);
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({ settings, bank: Bank.isDemo ? null : Bank.raw }));
+if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});
+</script>
+</body>
+</html>
