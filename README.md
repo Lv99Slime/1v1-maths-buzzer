@@ -19,6 +19,11 @@ A single-file, two-team classroom maths speed-quiz web game (EN / 繁體中文).
 - **Easy to hard** climbs as a sawtooth: harder, a step back, harder again, ending on the hardest puzzle (6 Box Sum puzzles: levels 1 2 3 4 3 5).
 - **Why it was wrong** — after a wrong count the reveal says how far off it was (e.g. "少了 2 個"), Box Sum shows how many answers were single cells, pairs and bigger rectangles, and a bank question can name the mistake behind a wrong answer (`traps`).
 
+## How to Play pages（玩法說明）
+- **How to play** on the setup screen, **How to play** (`H`) in the match bar, or **How to play** on each round's title card.
+- One page per kind: the basics, Box Sum, Count the Cubes, Memory Poker, Secret Code, Equation Traffic Light, Both teams answer. Each has the goal, the steps, the scoring and a worked example (worked out by the game itself).
+- Points and times on the pages follow the current settings. Opening the pages during a match pauses it; closing them carries on. `←` / `→` switch pages, `Esc` closes.
+
 ## Classroom Controls
 - **Buzz:** `A` (left team) / `L` (right team), or tap the buzz buttons
 - **Choices:** `1`–`6` or click/tap

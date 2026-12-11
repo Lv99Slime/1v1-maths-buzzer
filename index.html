@@ -569,6 +569,44 @@ button.sc-card:not(:disabled):hover{translate:0 -3px}
 .lg{display:inline-block;width:.9em;height:.9em;border-radius:3px;vertical-align:-.1em;margin-left:.3em}
 .lg.mg{background:#2E9B5F} .lg.my{background:#F4C430} .lg.mr{background:#D94B4B}
 @media (max-width:860px){.tlside{max-width:none}}
+
+/* ---------- How to play ---------- */
+.rules{position:fixed;inset:0;z-index:60;background:rgba(58,31,26,.55);display:grid;place-items:center;padding:2vh 2vw}
+.rules[hidden]{display:none}
+.rules-card{background:var(--card);border:4px solid var(--ink);border-radius:24px;box-shadow:0 10px 0 var(--shadow);width:min(1200px,96vw);max-height:94vh;display:flex;flex-direction:column;overflow:hidden}
+.rules-card header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px 6px}
+.rules-card header h2{font-family:var(--font-display);font-size:clamp(1.4rem,2.4vw,2.2rem)}
+.rules-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:6px 20px 12px;border-bottom:3px dashed var(--ink-soft)}
+.rtab{border:3px solid var(--ink);border-radius:999px;background:#fff;padding:.3em .9em;font-weight:900;font-size:clamp(.95rem,1.3vw,1.15rem);box-shadow:0 3px 0 var(--shadow)}
+.rtab.on{background:var(--hi);color:var(--hi-on)}
+.rules-body{overflow:auto;padding:14px 24px 22px;font-size:clamp(1.05rem,1.55vw,1.45rem);line-height:1.55}
+.rules-body h3{font-family:var(--font-display);font-size:clamp(1.6rem,2.8vw,2.6rem);margin:0 0 6px}
+.rules-body h4{font-size:1em;margin:10px 0 4px;color:var(--ink-soft);letter-spacing:.05em}
+.rules-body ol,.rules-body ul{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:4px}
+.rgoal{font-weight:900;font-size:1.1em}
+.rgoal b,.rtip b{display:inline-block;background:var(--ink);color:var(--hi);border-radius:8px;padding:0 .45em;margin-right:.5em;font-size:.85em}
+.rtip{margin-top:12px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 12px}
+.rcols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:22px;align-items:start}
+.rex{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+.rex p{font-size:.9em}
+.rnote{margin-top:12px;color:var(--ink-soft);font-size:.85em}
+.rx-box{display:grid;gap:5px;width:min(100%,240px)}
+.rx-cell{aspect-ratio:1;border:3px solid var(--ink);border-radius:10px;display:grid;place-items:center;font-family:var(--font-display);font-size:1.5em;background:#fff}
+.rx-cell.gap{background:repeating-linear-gradient(45deg,#ddd 0 6px,#fff 6px 12px)}
+.rx-cell.on{background:var(--hi);box-shadow:0 0 0 3px var(--a)}
+.rx-cube{width:min(100%,280px);height:200px}
+.rx-cards{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+.rx-card{border:3px solid var(--ink);border-radius:10px;background:#fff;padding:.35em .45em;font-family:var(--font-display);font-size:1.3em;min-width:2.4em}
+.rx-card.red{color:#C62828} .rx-card.pick{box-shadow:0 0 0 3px var(--hi)}
+.rx-plus{font-family:var(--font-display);font-size:1.4em}
+.rx-tl{display:flex;gap:4px;flex-wrap:nowrap;justify-content:center}
+.rx-tl .tlt{--s:clamp(24px,2.3vw,42px)}
+.rx-lock,.rx-keys{display:flex;flex-direction:column;gap:8px;width:100%}
+.rx-lock span,.rx-keys span{border:3px solid var(--ink);border-radius:12px;padding:6px 10px;display:flex;gap:10px;align-items:center;justify-content:center}
+.rx-lock .t0{background:var(--a);color:var(--a-on)} .rx-lock .t1{background:#fff}
+.rx-keys .t0{background:var(--a);color:var(--a-on)} .rx-keys .t1{background:var(--b);color:var(--b-on)}
+.roundcard + .hostrow{gap:12px}
+@media (max-width:860px){.rcols{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -596,6 +634,7 @@ button.sc-card:not(:disabled):hover{translate:0 -3px}
 
   <div class="startrow">
     <button type="button" class="btn primary" id="startBtn" data-i18n="start">Start match</button>
+    <button type="button" class="btn" id="rulesBtn" data-i18n="rulesBtn">How to play</button>
     <p class="note" id="startNote"></p>
   </div>
 
@@ -698,11 +737,21 @@ button.sc-card:not(:disabled):hover{translate:0 -3px}
   </form>
 </main>
 
+<!-- ============ HOW TO PLAY (one page per kind of question; opening it during a match pauses the match) ============ -->
+<div id="rules" class="rules" hidden role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+  <div class="rules-card">
+    <header><h2 id="rulesTitle" data-i18n="rulesTitle"></h2><button type="button" class="btn quiet" id="rulesClose"><span data-i18n="rulesClose"></span> <kbd>Esc</kbd></button></header>
+    <nav class="rules-tabs" id="rulesTabs"></nav>
+    <div class="rules-body" id="rulesBody"></div>
+  </div>
+</div>
+
 <!-- ============ GAME ============ -->
 <main id="game" class="screen" hidden>
   <header class="bar">
     <div class="bar-l"><span id="qcount"></span><span class="tag" id="modeTag"></span></div>
     <div class="bar-r">
+      <button type="button" class="btn quiet" id="rulesGameBtn"><span data-i18n="rulesBtn"></span> <kbd>H</kbd></button>
       <button type="button" class="btn quiet" id="pauseBtn"></button>
       <button type="button" class="btn quiet" id="soundBtn"></button>
       <button type="button" class="btn quiet" id="fullBtn" data-i18n="fullscreen"></button>
@@ -1996,6 +2045,7 @@ const TEXT = {
     tlGreen: 'right place', tlYellow: 'somewhere else', tlRed: 'not in it (or no copies left)',
     tlRule: 'A guess is any 9 cells; it need not be true. The equation: × ÷ before + −, ^ first; no two symbols side by side.',
     tlTurn: '{team} to guess · step {k}', tlMax: 'up to {p} pts', tlSolved: 'Solved on step {k}.', tlNobody: 'Nobody got all green in {n} steps.', logSteps: '{n} steps',
+    rulesBtn: 'How to play', rulesTitle: 'How to play', rulesClose: 'Close', rulesGoal: 'Goal', rulesHow: 'How to play', rulesScore: 'Scoring', rulesTip: 'Tip', rulesExample: 'Example', rulesSee: 'How to play', rulesPaused: 'The match is paused while this is open; closing it carries on.',
     srcCode: 'Secret Code (a fresh deduction puzzle every question)', codeLevel: 'Secret Code level', codeTime: 'Secret Code: seconds to deduce before buzzing',
     sc1: 'Easy (friendly clues + color/shape counts)', sc2: 'Normal (show-style clues, count A–Z yourself)', sc3: 'Hard (differences, products and ranks)', kindCode: 'Secret Code',
     codeBuzz: 'Crack the code, then buzz', scClues: 'Clues', scCode: 'Your 4-card code', scHint: 'Tap 4 cards or type 4 letters (A–Z), then Enter',
@@ -2086,6 +2136,7 @@ const TEXT = {
     tlGreen: '位置正確', tlYellow: '有，但位置不對', tlRed: '沒有（或已用完）',
     tlRule: '估的 9 格不用成立。答案等式：先 ^，再 × ÷，後 + −；兩個符號不會相連。',
     tlTurn: '輪到{team}估 · 第 {k} 步', tlMax: '最高 {p} 分', tlSolved: '第 {k} 步估中。', tlNobody: '{n} 步內無人全綠。', logSteps: '{n} 步',
+    rulesBtn: '玩法說明', rulesTitle: '玩法說明', rulesClose: '關閉', rulesGoal: '目標', rulesHow: '點樣玩', rulesScore: '計分', rulesTip: '小貼士', rulesExample: '例子', rulesSee: '睇玩法', rulesPaused: '打開說明時比賽會暫停，關閉後繼續。',
     srcCode: '秘密代碼（每場自動出新題）', codeLevel: '秘密代碼難度', codeTime: '秘密代碼：搶答前的推理時限（秒）',
     sc1: '初級（較直接線索＋顯示色形張數）', sc2: '中級（節目標準線索，需自行數牌）', sc3: '高級（差、乘積、名次推理）', kindCode: '秘密代碼',
     codeBuzz: '破解代碼後搶答', scClues: '線索', scCode: '代碼欄（4 張卡）', scHint: '點選 4 張卡或直接輸入 4 個字母（A–Z），按 Enter 提交',
@@ -2474,11 +2525,231 @@ function tlSideHtml(S) {
     + '<p class="boxrule tllegend"><span class="lg mg"></span>' + esc(L('tlGreen')) + ' <span class="lg my"></span>' + esc(L('tlYellow')) + ' <span class="lg mr"></span>' + esc(L('tlRed')) + '</p>'
     + '<p class="boxrule">' + esc(L('tlRule')) + '</p></div>';
 }
+/* ---- How to play: one page per kind of question, written for the teacher to go through with the class.
+   Numbers (points, times) come from the current settings, so the page always matches the match about to be played.
+   Examples are worked out by the game's own code (box count, poker hand, traffic lights), so they cannot drift from the rules. ---- */
+const RULE_TABS = ['general', 'boxsum', 'cubes', 'poker', 'secretcode', 'traffic', 'lock'];
+const RULE_OF_KIND = { boxsum: 'boxsum', cubes: 'cubes', poker: 'poker', secretcode: 'secretcode', traffic: 'traffic', bank: 'general' };
+const RULE_EX = {
+  box: { grid: [[2, 3, 1], [1, 4, '#'], [3, null, 2]], target: 5 },
+  cubes: [[3, 2, 1], [2, 1, 0], [1, 0, 0]],
+  poker: { community: ['7H', '7C', 'KS'], pick: ['7D', 'KD'] },
+  traffic: { secret: '13×3−4=35', guess: '12+3×4=24' }
+};
+function rulesPage(tab, s) {
+  const zh = s.lang === 'zh', P = s.pointsCorrect, steps = s.trafficGuesses;
+  const buzzLines = zh ? [
+    '答對 +' + P + ' 分。',
+    s.steal ? '答錯扣 ' + s.wrongPenalty + ' 分，對方有 ' + s.stealTime + ' 秒補答，補答答對 +' + s.pointsSteal + ' 分。' : '答錯扣 ' + s.wrongPenalty + ' 分。'
+  ] : [
+    'Correct: +' + P + ' points.',
+    s.steal ? 'Wrong: −' + s.wrongPenalty + ', and the other team has ' + s.stealTime + ' s to steal for +' + s.pointsSteal + '.' : 'Wrong: −' + s.wrongPenalty + '.'
+  ];
+  const T2 = (a, b) => zh ? a : b;
+  switch (tab) {
+    case 'general': return {
+      title: T2('基本規則', 'The basics'),
+      goal: T2('兩隊比賽，比賽完結時分數較高的一隊勝出。', 'Two teams play; the team with more points at the end wins.'),
+      how: zh ? [
+        '每題先有時間睇題目，聽到「搶答開始」先可以搶。左隊按 A，右隊按 L，或者撳畫面下面的大掣。',
+        '未開始就搶，叫做偷步：該隊 ' + s.falseStartLock + ' 秒內不能搶答。',
+        '搶到的一隊有 ' + s.answerTime + ' 秒作答：選擇題按 1–6，數字題輸入數字再按 Enter。',
+        s.doubleCards > 0 ? '雙倍卡：每隊 ' + s.doubleCards + ' 張。搶答（或鎖定答案）之前使用，左隊按 Q、右隊按 O。該題得分 ×2，答錯就要賠雙倍。' : null,
+        s.suddenDeath ? '比賽完結時如果平手，會有加時題，直到分出勝負。' : null
+      ] : [
+        'Read the question first; buzz when "Buzz now" appears. Left team: A, right team: L, or the big buttons.',
+        'Buzzing too early is a false start: that team cannot buzz for ' + s.falseStartLock + ' s.',
+        'The team that buzzed has ' + s.answerTime + ' s to answer: 1–6 for choices, or type a number and press Enter.',
+        s.doubleCards > 0 ? 'Double card: ' + s.doubleCards + ' per team. Use it before you buzz or lock in (Q left, O right). Points on that question ×2; a wrong answer costs double.' : null,
+        s.suddenDeath ? 'Level at the end? Extra questions until one team leads.' : null
+      ],
+      score: buzzLines,
+      tip: T2('老師可以隨時按「暫停」或 P，時間會停，題目仍然留在畫面。', 'The teacher can pause any time (P): the clock stops and the question stays on screen.')
+    };
+    case 'boxsum': return {
+      title: T2('數框題', 'Box Sum'),
+      goal: T2('數出有多少個長方形，框內數字加起來等於目標數。', 'Count the rectangles whose numbers add up to the target.'),
+      how: zh ? [
+        '長方形可以是一格、一行、一列，或者一個大框；長方形之間可以重疊。',
+        '空格當 0；有斜線的缺格不可以框進去。',
+        '數好就搶答，輸入長方形的總數。',
+        '揭曉時可以逐個看答案的長方形。'
+      ] : [
+        'A rectangle can be one cell, part of a row or column, or a big block; rectangles may overlap.',
+        'A blank cell counts as 0; a crossed-out gap cannot be inside a rectangle.',
+        'Buzz when you have counted, then type how many rectangles.',
+        'At the reveal you can step through every matching rectangle.'
+      ],
+      score: buzzLines,
+      tip: T2('不要只找相鄰兩格：每題都有三格或以上的大框。有負數時，大框可以靠負數抵銷。', 'Do not stop at pairs of neighbours: every board has rectangles of 3 or more numbers, and a negative number can cancel part of a big one.')
+    };
+    case 'cubes': return {
+      title: T2('數方塊', 'Count the Cubes'),
+      goal: T2('數出這堆方塊一共有多少粒。', 'Count every cube in the pile.'),
+      how: zh ? [
+        '方塊不會懸空，也沒有空洞：每一疊都由地面疊起。',
+        '用滑鼠或手指拖動，可以轉動方塊堆，看到被擋住的部分。',
+        '數好就搶答，輸入方塊總數。'
+      ] : [
+        'No cube floats and there are no holes: every stack starts on the floor.',
+        'Drag the pile to turn it and see the hidden side.',
+        'Buzz when you have counted, then type the total.'
+      ],
+      score: buzzLines,
+      tip: T2('由上面看，記下每一疊有多高，再加起來。揭曉時會顯示每一疊的數目。', 'Look from above, note how tall each stack is, then add them up. The reveal shows every stack.')
+    };
+    case 'poker': return {
+      title: T2('記憶撲克', 'Memory Poker'),
+      goal: T2('選 2 張牌，連同 3 張公牌組成 5 張，牌型越大越好。', 'Pick 2 cards that make the strongest 5-card hand with the 3 community cards.'),
+      how: zh ? [
+        '先有 ' + s.pokerTime + ' 秒記住每張牌的位置，之後全部蓋住，再翻開 3 張公牌。',
+        '想到就搶答：搶到的一隊先選 2 張蓋住的牌。',
+        '另一隊後選 2 張，可以選其中一張相同，但不可以兩張都跟對方一樣。',
+        '兩隊各自的 2 張 + 3 張公牌比牌型大小。'
+      ] : [
+        'You have ' + s.pokerTime + ' s to memorise where every card is; then they turn face down and 3 community cards turn up.',
+        'Buzz when you are ready: that team picks 2 face-down cards first.',
+        'The other team then picks 2; it may share one card, but not both, with the first team.',
+        'Each team\'s 2 cards plus the 3 community cards are compared.'
+      ],
+      score: zh ? ['牌型較大的一隊 +' + P + ' 分；牌型一樣大，兩隊都不得分。', '牌型由大到細：' + POKER_HANDS.zh.slice().reverse().join(' > ') + '。']
+        : ['Stronger hand: +' + P + '. Equal hands: no points.', 'Hands, strongest first: ' + POKER_HANDS.en.slice().reverse().join(' > ') + '.'],
+      tip: T2('記牌時分工：每人記一行。', 'Share the memorising: one row each.')
+    };
+    case 'secretcode': return {
+      title: T2('秘密代碼', 'Secret Code'),
+      goal: T2('A 到 Z 共 26 張卡，找出唯一符合所有線索的 4 張卡。', 'Out of 26 cards (A–Z), find the only 4 cards that fit every clue.'),
+      how: zh ? [
+        '每張卡有字母、數字、顏色和形狀。',
+        '逐條線索排除，共有 ' + s.codeTime + ' 秒推理。',
+        '推理好就搶答，點選 4 張卡或者輸入 4 個字母，按 Enter 提交。'
+      ] : [
+        'Each card has a letter, a number, a colour and a shape.',
+        'Rule cards out clue by clue; you have ' + s.codeTime + ' s.',
+        'Buzz, then tap 4 cards or type 4 letters and press Enter.'
+      ],
+      score: buzzLines,
+      tip: T2('先用「總和」和「有幾多張」這類線索收窄範圍，再逐張排除。', 'Start with the total and the how-many clues to narrow things down, then rule cards out one by one.')
+    };
+    case 'traffic': return {
+      title: T2('等式紅綠燈', 'Equation Traffic Light'),
+      goal: T2('估出隱藏的 9 格等式。', 'Find the hidden 9-cell equation.'),
+      how: zh ? [
+        '每格是 0–9 或 + − × ÷ ^ =（第 1 級只有 + −，第 2 級加 × ÷，第 3 級加 ^，第 4 級有連等）。',
+        '答案是成立的等式：先計 ^，再計 × ÷，後計 + −；兩個符號不會相連；頭尾都是數字。',
+        '兩隊輪流估，每次 ' + s.trafficTime + ' 秒，輸入 9 格再提交。估的算式不用成立。',
+        '估完會亮燈：綠 = 位置正確；黃 = 有這個，但位置不對；紅 = 沒有（或已經用完）。',
+        '所有估法和燈號兩隊都看到。超時也當用了一步。下一條等式由另一隊先估。'
+      ] : [
+        'Each cell is 0–9 or + − × ÷ ^ = (level 1: + − only; level 2 adds × ÷; level 3 adds ^; level 4 has chains).',
+        'The answer is a true equation: ^ first, then × ÷, then + −; no two symbols side by side; it starts and ends with a digit.',
+        'The teams take turns, ' + s.trafficTime + ' s each: type 9 cells and submit. A guess need not be true.',
+        'Lights: green = right place; yellow = in it, somewhere else; red = not in it (or no copies left).',
+        'Both teams see every guess. Running out of time uses a step. The other team starts the next equation.'
+      ],
+      score: zh ? ['兩隊共用 ' + steps + ' 步。第 k 步全綠得 ' + steps + ' − k + 1 分：第 1 步 ' + steps + ' 分 …… 第 ' + steps + ' 步 1 分。', steps + ' 步都沒有人全綠，就沒有人得分。', '雙倍卡只可以在第一次估之前使用。']
+        : ['The teams share ' + steps + ' steps. All green on step k earns ' + steps + ' − k + 1: step 1 earns ' + steps + ', step ' + steps + ' earns 1.', 'Nobody all green after ' + steps + ' steps: no points.', 'A double card can only be used before the first guess.'],
+      tip: T2('看清楚對方的燈號，那也是你的線索。', 'The other team\'s lights are your clues too.')
+    };
+    case 'lock': return {
+      title: T2('兩隊同時作答', 'Both teams answer'),
+      goal: T2('兩隊同時作答，各自鎖定答案，一齊揭曉。', 'Both teams answer at once, lock in, and see the answers together.'),
+      how: zh ? [
+        '按 A（左隊）或 L（右隊），或者點選自己的面板，選擇正在輸入的隊伍。',
+        '輸入答案後按 Enter（或「鎖定」）。鎖定後對方只會看到「已鎖定」，看不到答案。',
+        '兩隊都鎖定，或者時間到，就一齊揭曉。'
+      ] : [
+        'Press A (left) or L (right), or tap your panel, to choose which team is typing.',
+        'Type the answer and press Enter (or Lock in). The other team only sees "Locked in".',
+        'When both teams are locked in, or time runs out, both answers are shown.'
+      ],
+      score: zh ? ['答對的隊伍各得本題分數。答錯不扣分。', '用了雙倍卡：答對 ×2，答錯要賠本題分數。'] : ['Each correct team scores the question\'s points. A wrong answer costs nothing.', 'With a double card: correct ×2, wrong costs the question\'s points.'],
+      tip: T2('不用搶快，但要在時限內鎖定。', 'No need to rush, but lock in before time runs out.')
+    };
+  }
+  return null;
+}
+function rulesExample(tab, zh) {
+  if (tab === 'boxsum') {
+    const q = normaliseQuestion({ type: 'boxsum', ...RULE_EX.box });
+    const show = q.rects.find(([r1, c1, r2, c2]) => (r2 - r1 + 1) * (c2 - c1 + 1) >= 2) || q.rects[0];
+    const inside = (r, c) => show && r >= show[0] && r <= show[2] && c >= show[1] && c <= show[3];
+    const grid = RULE_EX.box.grid.map((row, r) => row.map((v, c) => '<span class="rx-cell' + (v === '#' ? ' gap' : '') + (inside(r, c) ? ' on' : '') + '">' + (v === '#' || v === null ? '' : v) + '</span>').join('')).join('');
+    return '<div class="rx-box" style="grid-template-columns:repeat(' + RULE_EX.box.grid[0].length + ',1fr)">' + grid + '</div><p>'
+      + esc(zh ? '目標 ' + q.target + '：共有 ' + q.answer + ' 個長方形，例如亮起的那一個。' : 'Target ' + q.target + ': ' + q.answer + ' rectangles, for example the highlighted one.') + '</p>';
+  }
+  if (tab === 'cubes') {
+    const stacks = RULE_EX.cubes.flat().filter(h => h > 0), total = stacks.reduce((a, b) => a + b, 0);
+    return '<canvas id="rulesCube" class="rx-cube"></canvas><p>' + esc(zh ? '每一疊：' + stacks.join(' + ') + ' = ' + total + ' 粒。' : 'Stacks: ' + stacks.join(' + ') + ' = ' + total + ' cubes.') + '</p>';
+  }
+  if (tab === 'poker') {
+    const com = RULE_EX.poker.community.map(parseCard), pick = RULE_EX.poker.pick.map(parseCard);
+    const hand = POKER_HANDS[zh ? 'zh' : 'en'][evalHand([...com, ...pick])[0]];
+    const card = (c, cls) => '<span class="rx-card ' + cls + (c.s === 1 || c.s === 2 ? ' red' : '') + '">' + esc(cardText(c)) + '</span>';
+    return '<div class="rx-cards">' + com.map(c => card(c, 'com')).join('') + '<span class="rx-plus">+</span>' + pick.map(c => card(c, 'pick')).join('') + '</div><p>'
+      + esc(zh ? '公牌 + 選的 2 張 = ' + hand + '。' : 'Community + your 2 = ' + hand + '.') + '</p>';
+  }
+  if (tab === 'traffic') {
+    const sec = tlCells(RULE_EX.traffic.secret), g = tlCells(RULE_EX.traffic.guess), m = tlMarks(sec, g);
+    const say = { g: zh ? '綠' : 'green', y: zh ? '黃' : 'yellow', r: zh ? '紅' : 'red' };
+    return '<p>' + esc(zh ? '假設答案是 ' + sec.join('') + '，估 ' + g.join('') + '：' : 'If the answer is ' + sec.join('') + ' and the guess is ' + g.join('') + ':') + '</p>'
+      + '<div class="rx-tl">' + g.map((c, j) => '<span class="tlt m' + m[j] + '">' + esc(c) + '</span>').join('') + '</div><p>'
+      + esc(zh ? '第 1 格「1」位置正確（' + say[m[0]] + '）；第 5 格「×」答案有，但不在這一格（' + say[m[4]] + '）；第 2 格「2」答案沒有（' + say[m[1]] + '）。'
+        : 'Cell 1, "1": right place (' + say[m[0]] + '). Cell 5, "×": in it, but not here (' + say[m[4]] + '). Cell 2, "2": not in it (' + say[m[1]] + ').') + '</p>';
+  }
+  if (tab === 'lock') {
+    return '<div class="rx-lock"><span class="t0"><b>' + esc(teamName(0)) + '</b>●●　' + esc(L('lockedIn')) + '</span><span class="t1"><b>' + esc(teamName(1)) + '</b>' + esc(L('lockTyping')) + '</span></div>';
+  }
+  if (tab === 'general') {
+    return '<div class="rx-keys"><span class="t0"><kbd>A</kbd> ' + esc(teamName(0)) + '</span><span class="t1"><kbd>L</kbd> ' + esc(teamName(1)) + '</span><span><kbd>P</kbd> ' + esc(L('pause')) + '</span>'
+      + (settings.doubleCards > 0 ? '<span><kbd>Q</kbd> / <kbd>O</kbd> ×2</span>' : '') + '</div>';
+  }
+  return '';
+}
+const rulesUi = { open: false, tab: 'general', paused: false };
+function renderRules() {
+  const zh = settings.lang === 'zh', page = rulesPage(rulesUi.tab, settings);
+  $('#rulesTabs').innerHTML = RULE_TABS.map(t => '<button type="button" class="rtab' + (t === rulesUi.tab ? ' on' : '') + '" data-rtab="' + t + '" aria-pressed="' + (t === rulesUi.tab) + '">' + esc(rulesPage(t, settings).title) + '</button>').join('');
+  const list = (head, items, ordered) => '<section><h4>' + esc(L(head)) + '</h4><' + (ordered ? 'ol' : 'ul') + '>' + items.filter(Boolean).map(x => '<li>' + esc(x) + '</li>').join('') + '</' + (ordered ? 'ol' : 'ul') + '></section>';
+  const ex = rulesExample(rulesUi.tab, zh);
+  $('#rulesBody').innerHTML = '<h3>' + esc(page.title) + '</h3><p class="rgoal"><b>' + esc(L('rulesGoal')) + '</b>' + esc(page.goal) + '</p>'
+    + '<div class="rcols"><div>' + list('rulesHow', page.how, true) + list('rulesScore', page.score, false) + '<p class="rtip"><b>' + esc(L('rulesTip')) + '</b>' + esc(page.tip) + '</p></div>'
+    + (ex ? '<aside class="rex"><h4>' + esc(L('rulesExample')) + '</h4>' + ex + '</aside>' : '') + '</div>'
+    + (rulesUi.paused ? '<p class="rnote">' + esc(L('rulesPaused')) + '</p>' : '');
+  const cv = $('#rulesCube');
+  if (cv) requestAnimationFrame(() => drawCubes(cv, RULE_EX.cubes, 0.62, 0.62, true));
+}
+function openRules(tab) {
+  const S = engine.state();
+  rulesUi.tab = RULE_TABS.includes(tab) ? tab : 'general';
+  rulesUi.paused = false;
+  if (ui.screen === 'game' && S.phase !== 'idle' && S.phase !== 'over' && !S.paused) { engine.togglePause(); rulesUi.paused = true; }
+  rulesUi.open = true; $('#rules').hidden = false;
+  renderRules();
+  $('#rulesClose').focus();
+}
+function closeRules() {
+  if (!rulesUi.open) return;
+  rulesUi.open = false; $('#rules').hidden = true;
+  if (rulesUi.paused && engine.state().paused) engine.togglePause();
+  rulesUi.paused = false;
+}
+/* The page that fits what is on screen: the current kind of question in a match, the first ticked kind on the setup screen. */
+function rulesTabNow() {
+  const S = engine.state(), q = S.question;
+  if (ui.screen === 'game' && q) {
+    if (S.phase === 'intro' && q.round) return q.round.lock ? 'lock' : RULE_OF_KIND[q.round.kind] || 'general';
+    if (isLockQ(q)) return 'lock';
+    return RULE_OF_KIND[q.type] || 'general';
+  }
+  return 'general';
+}
 function introHtml(S) {
   const r = S.question.round;
   const title = r.title ? T(r.title) : L(KIND_TEXT[r.kind]), intro = r.intro ? T(r.intro) : r.lock ? L('lockIntro') : L(INTRO_TEXT[r.kind]);
   return '<article class="qcard roundcard fx-pop"><span class="rno">' + esc(fmt(L('roundQs'), { n: r.count })) + '</span><h2>' + esc(title) + '</h2><p>' + esc(intro) + '</p></article>'
-    + '<div class="hostrow"><button type="button" class="btn primary" id="nextBtn">' + esc(L('startRound')) + ' <kbd>Space</kbd></button></div>';
+    + '<div class="hostrow"><button type="button" class="btn" data-rules="' + (r.lock ? 'lock' : RULE_OF_KIND[r.kind] || 'general') + '">' + esc(L('rulesSee')) + ' <kbd>H</kbd></button>'
+    + '<button type="button" class="btn primary" id="nextBtn">' + esc(L('startRound')) + ' <kbd>Space</kbd></button></div>';
 }
 /* ---- Memory Poker ---- */
 function pokerCard(card, opt) {
@@ -3036,6 +3307,15 @@ function resolveKey(e) {
   return e.key.length === 1 ? e.key.toLowerCase() : e.key;
 }
 window.addEventListener('keydown', e => {
+  if (rulesUi.open) {
+    if (e.key === 'Escape') { e.preventDefault(); closeRules(); }
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      const i = RULE_TABS.indexOf(rulesUi.tab), n = RULE_TABS.length;
+      rulesUi.tab = RULE_TABS[(i + (e.key === 'ArrowRight' ? 1 : n - 1)) % n]; renderRules(); e.preventDefault();
+    }
+    return;
+  }
+  if (ui.screen === 'game' && (e.key === 'h' || e.key === 'H') && !e.ctrlKey && !e.metaKey && !e.altKey && !(canAnswer(engine.state()) && inputOf(engine.state().question) === 'secret')) { e.preventDefault(); openRules(rulesTabNow()); return; }
   if (ui.screen !== 'game' || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.target instanceof HTMLElement && e.target.matches('input, textarea, select') && e.target.closest('#game')) return;
   const k = resolveKey(e);
@@ -3109,7 +3389,8 @@ $('#game').addEventListener('click', e => {
     return;
   }
   if (e.detail > 0) btn.blur();
-  if (btn.dataset.dbl !== undefined) Controller.intent({ type: 'double', team: Number(btn.dataset.dbl) });
+  if (btn.dataset.rules !== undefined) openRules(btn.dataset.rules);
+  else if (btn.dataset.dbl !== undefined) Controller.intent({ type: 'double', team: Number(btn.dataset.dbl) });
   else if (btn.dataset.tl !== undefined) Controller.intent({ type: 'tlChar', ch: btn.dataset.tl });
   else if (btn.id === 'tlSubmit') Controller.intent({ type: 'tlSubmit' });
   else if (btn.dataset.lk !== undefined) Controller.intent({ type: 'lockChar', team: Number(btn.dataset.team), ch: btn.dataset.lk });
@@ -3151,6 +3432,13 @@ $('#topicChips').addEventListener('click', e => {
   Store.set('settings', settings); renderBankInfo();
 });
 $('#startBtn').addEventListener('click', startMatch);
+$('#rulesBtn').addEventListener('click', () => openRules(rulesTabNow()));
+$('#rulesGameBtn').addEventListener('click', () => openRules(rulesTabNow()));
+$('#rulesClose').addEventListener('click', closeRules);
+$('#rules').addEventListener('click', e => {
+  if (e.target === e.currentTarget) { closeRules(); return; }
+  const b = e.target.closest('[data-rtab]'); if (b) { rulesUi.tab = b.dataset.rtab; renderRules(); }
+});
 $('#importBtn').addEventListener('click', () => importJson($('#importText').value));
 $('#importFile').addEventListener('change', e => {
   const f = e.target.files[0]; if (!f) return;
