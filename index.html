@@ -481,6 +481,94 @@ button.sc-card:not(:disabled):hover{translate:0 -3px}
   .secretside{max-width:none;min-width:0}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+
+/* ---------- lock-in (both teams answer) + double card ---------- */
+.lockhint{color:var(--ink-soft);font-size:.92rem;text-align:center}
+.lockrow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lockpanel{border:4px solid var(--ink);border-radius:18px;background:var(--card);padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;opacity:.88;transition:transform .15s,opacity .15s}
+.lockpanel.t0{border-color:var(--a-ink)} .lockpanel.t1{border-color:var(--b-ink)}
+.lockpanel.is-focus{opacity:1;transform:translateY(-3px)}
+.lockpanel.t0.is-focus{box-shadow:0 6px 0 var(--a),0 0 0 4px var(--a)} .lockpanel.t1.is-focus{box-shadow:0 6px 0 var(--b),0 0 0 4px var(--b)}
+.lockpanel.is-locked{opacity:1}
+.lockpanel.t0.is-locked{background:var(--a);color:var(--a-on)} .lockpanel.t1.is-locked{background:var(--b);color:var(--b-on)}
+.lockhead{display:flex;align-items:center;gap:8px;font-size:.95rem}
+.lockhead b{font-size:1.1rem;flex:1;text-transform:uppercase;letter-spacing:.04em}
+.lockhead .peek{border:2px solid currentColor;background:transparent;border-radius:8px;padding:0 .5em;font-size:.85rem;color:inherit}
+.x2{background:var(--hi);color:var(--hi-on);border:2px solid var(--ink);border-radius:8px;padding:0 .35em;font-family:var(--font-display);font-size:.9rem}
+.lockentry{border:3px solid var(--ink);border-radius:14px;background:#fff;min-height:1.9em;font-family:var(--font-display);font-size:clamp(1.4rem,2.6vw,2.2rem);display:flex;align-items:center;justify-content:center;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.lockentry .hint{color:var(--ink-soft);letter-spacing:0}
+.lockkeys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.lockkeys button{border:3px solid var(--ink);border-radius:12px;background:#fff;box-shadow:0 3px 0 var(--shadow);font-family:var(--font-display);font-size:1.1rem;height:38px;touch-action:manipulation}
+.lockside{max-width:320px;gap:8px}
+.lockside .lockrow{grid-template-columns:1fr;gap:10px}
+.lockside .lockpanel{padding:8px 10px 10px;gap:6px}
+.lockside .lockkeys button{height:34px}
+.lockside .lockentry{min-height:1.6em}
+.lockkeys button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--shadow);background:var(--hi)}
+.lockkeys button:disabled{opacity:.4;cursor:default}
+.lockkeys .go{grid-column:span 2;font-family:var(--font-body);font-weight:900}
+.lockpanel.t0 .lockkeys .go{background:var(--a);color:var(--a-on)} .lockpanel.t1 .lockkeys .go{background:var(--b);color:var(--b-on)}
+.lockkeys.letters{grid-template-columns:repeat(auto-fit,minmax(54px,1fr))}
+.lockkeys.letters button{height:56px;font-size:1.5rem}
+.lockstamp{font-family:var(--font-display);font-size:clamp(1.3rem,2.4vw,2rem);text-align:center;padding:18px 0;transform:rotate(-4deg)}
+.lockchoices .choice{cursor:default}
+.reveal .why{color:var(--bad);font-weight:900}
+.boxrule{color:var(--ink-soft);font-size:.92rem}
+.dbl{border:3px solid var(--ink);border-radius:12px;background:var(--hi);color:var(--hi-on);padding:.2em .6em;display:flex;align-items:center;gap:.45em;font-weight:900;box-shadow:0 3px 0 var(--shadow);font-size:.9rem}
+.dbl small{font-weight:700;opacity:.8}
+.dbl kbd{font-size:.7rem;opacity:.7}
+.dbl:disabled{background:var(--card);opacity:.55;box-shadow:none;cursor:default}
+.dbl.is-on{background:var(--ink);color:var(--hi);opacity:1;animation:pulse 1s ease-in-out infinite}
+.team-card.is-locked{outline:4px dashed var(--ink);outline-offset:-10px}
+@keyframes pulse{50%{transform:scale(1.07)}}
+@media (max-width:860px){.lockrow{grid-template-columns:1fr}}
+
+/* ---------- Equation Traffic Light ---------- */
+.qcard.tl{gap:8px}
+.tlboard{display:flex;flex-direction:column;gap:5px;align-items:center;width:100%}
+.tlrow.ans{padding-bottom:6px;margin-bottom:2px;border-bottom:3px dashed var(--ink-soft);border-radius:0}
+.tlstep{display:flex;align-items:center;gap:8px}
+.tlstep>div{display:flex;flex-direction:column;gap:2px}
+.tln{width:1.6em;text-align:right;font-family:var(--font-display);font-size:1.2rem;color:var(--ink-soft)}
+.tlrow{display:flex;align-items:center;gap:4px;border-radius:10px;padding:2px 4px}
+.tlrow .dot{width:14px;height:14px;border-radius:50%;background:transparent;flex:none}
+.tlrow .dot.t0{background:var(--a)} .tlrow .dot.t1{background:var(--b)}
+.tlt{--s:clamp(34px,min(3.8vw,6.5vh),60px);width:var(--s);height:var(--s);flex:none;border:3px solid var(--ink);border-radius:10px;background:#fff;display:grid;place-items:center;font-family:var(--font-display);font-size:calc(var(--s) * .62);font-weight:900;line-height:1}
+/* Big enough for the back of the room: the tiles fill the board's width, up to 7.5% of the screen height (72px at most). */
+@supports (width:1cqi){
+  .tlboard{container-type:inline-size}
+  .tlt{--s:clamp(30px,min(calc((100cqi - 70px) / 9.5),7.5vh),72px)}
+}
+.tlt.mg{background:#2E9B5F;color:#fff;border-color:#1F6B41}
+.tlt.my{background:#F4C430;color:#3A1F1A;border-color:#A8820F}
+.tlt.mr{background:#D94B4B;color:#fff;border-color:#8E2C2C}
+.tlt.locked{background:var(--ink);color:var(--hi)}
+.tlt.cur{box-shadow:inset 0 -5px 0 var(--hi)}
+.tlleft{font-size:.85rem;color:var(--ink-soft);font-weight:700}
+.qcard.tl .prompt{font-size:clamp(1rem,1.6vw,1.3rem)}
+.tlt.fx-tl{animation:tlflip .45s both}
+@keyframes tlflip{0%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.tlstep.empty .tlt{opacity:.35;border-style:dashed}
+.tltime{font-weight:900;font-size:1.3rem;color:var(--bad);padding:0 .6em;min-width:12em}
+.tlrow.tlin{cursor:pointer;outline:3px solid transparent}
+.tlrow.tlin.is-focus.t0{outline-color:var(--a);background:rgba(255,154,60,.18)} .tlrow.tlin.is-focus.t1{outline-color:var(--b);background:rgba(224,86,106,.18)}
+.tlstate{min-width:5.5em;font-size:.85rem;font-weight:900}
+.tlstate .peek{border:2px solid currentColor;background:transparent;border-radius:8px;padding:0 .5em;font-size:.85rem;color:inherit}
+.tlside{max-width:300px;gap:8px}
+.tlstake{display:flex;flex-direction:column;align-items:center;border:4px solid var(--ink);border-radius:16px;background:var(--hi);color:var(--hi-on);padding:6px 10px}
+.tlstake span{font-size:.9rem;font-weight:700} .tlstake b{font-family:var(--font-display);font-size:1.4rem}
+.tlfor{font-weight:900;text-align:center;border-radius:10px;padding:4px 6px;font-size:.92rem}
+.tlfor.t0{background:var(--a);color:var(--a-on)} .tlfor.t1{background:var(--b);color:var(--b-on)}
+.tlkeys{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.tlkeys button{border:3px solid var(--ink);border-radius:10px;background:#fff;box-shadow:0 3px 0 var(--shadow);font-family:var(--font-display);font-size:1.15rem;height:40px;touch-action:manipulation}
+.tlkeys button.op{background:var(--card)}
+.tlkeys button.mg{background:#2E9B5F;color:#fff} .tlkeys button.my{background:#F4C430} .tlkeys button.mr{background:#D94B4B;color:#fff;opacity:.75}
+.tlkeys button:disabled{opacity:.4;cursor:default}
+.tlkeys .wide{grid-column:span 2}
+.tlkeys .go{grid-column:span 3;background:var(--hi);font-family:var(--font-body);font-weight:900}
+.lg{display:inline-block;width:.9em;height:.9em;border-radius:3px;vertical-align:-.1em;margin-left:.3em}
+.lg.mg{background:#2E9B5F} .lg.my{background:#F4C430} .lg.mr{background:#D94B4B}
+@media (max-width:860px){.tlside{max-width:none}}
 </style>
 </head>
 <body>
@@ -519,6 +607,8 @@ button.sc-card:not(:disabled):hover{translate:0 -3px}
       <label class="check"><input type="radio" name="winMode" id="winT" value="target"><span data-i18n="winTarget"></span></label>
       <div class="row"><label for="targetScore" data-i18n="targetScore"></label><input type="number" id="targetScore" min="1" max="9999" step="1"></div>
       <label class="check"><input type="checkbox" id="suddenDeath"><span data-i18n="suddenDeath"></span></label>
+      <div class="row"><label for="answerMode" data-i18n="answerMode"></label>
+        <select id="answerMode"><option value="buzz" data-i18n="modeBuzz"></option><option value="both" data-i18n="modeBoth"></option></select></div>
     </fieldset>
 
     <fieldset>
@@ -536,6 +626,8 @@ button.sc-card:not(:disabled):hover{translate:0 -3px}
       <div class="row"><label for="pointsSteal" data-i18n="pointsSteal"></label><input type="number" id="pointsSteal" min="0" max="1000" step="1"></div>
       <div class="row"><label for="wrongPenalty" data-i18n="wrongPenalty"></label><input type="number" id="wrongPenalty" min="0" max="1000" step="1"></div>
       <label class="check"><input type="checkbox" id="steal"><span data-i18n="optSteal"></span></label>
+      <div class="row"><label for="doubleCards" data-i18n="doubleCards"></label><input type="number" id="doubleCards" min="0" max="5" step="1"></div>
+      <p class="keys" data-i18n="dblHelp"></p>
     </fieldset>
 
     <fieldset>
@@ -545,6 +637,7 @@ button.sc-card:not(:disabled):hover{translate:0 -3px}
       <label class="check"><input type="checkbox" id="hideChoices"><span data-i18n="optHide"></span></label>
       <label class="check"><input type="checkbox" id="sound"><span data-i18n="optSound"></span></label>
       <p class="keys" data-i18n="keysHelp"></p>
+      <p class="keys" data-i18n="keysHelp2"></p>
     </fieldset>
 
     <fieldset class="wide">
@@ -555,7 +648,7 @@ button.sc-card:not(:disabled):hover{translate:0 -3px}
       <div class="row sub"><label for="boxLevel" data-i18n="boxLevel"></label>
         <select id="boxLevel">
           <option value="ramp" data-i18n="lvRamp"></option><option value="1" data-i18n="lv1"></option><option value="2" data-i18n="lv2"></option>
-          <option value="3" data-i18n="lv3"></option><option value="4" data-i18n="lv4"></option>
+          <option value="3" data-i18n="lv3"></option><option value="4" data-i18n="lv4"></option><option value="5" data-i18n="lv5"></option>
         </select></div>
       <label class="check"><input type="checkbox" id="srcCubes"><span data-i18n="srcCubes"></span></label>
       <div class="row sub"><label for="cubeLevel" data-i18n="cubeLevel"></label>
@@ -576,6 +669,13 @@ button.sc-card:not(:disabled):hover{translate:0 -3px}
           <option value="ramp" data-i18n="lvRamp"></option><option value="1" data-i18n="sc1"></option><option value="2" data-i18n="sc2"></option><option value="3" data-i18n="sc3"></option>
         </select></div>
       <div class="row sub"><label for="codeTime" data-i18n="codeTime"></label><input type="number" id="codeTime" min="15" max="600" step="5"></div>
+      <label class="check"><input type="checkbox" id="srcTraffic"><span data-i18n="srcTraffic"></span></label>
+      <div class="row sub"><label for="trafficLevel" data-i18n="trafficLevel"></label>
+        <select id="trafficLevel">
+          <option value="ramp" data-i18n="lvRamp"></option><option value="1" data-i18n="tl1"></option><option value="2" data-i18n="tl2"></option><option value="3" data-i18n="tl3"></option><option value="4" data-i18n="tl4"></option>
+        </select></div>
+      <div class="row sub"><label for="trafficTime" data-i18n="trafficTime"></label><input type="number" id="trafficTime" min="15" max="300" step="5"></div>
+      <div class="row sub"><label for="trafficGuesses" data-i18n="trafficGuesses"></label><input type="number" id="trafficGuesses" min="3" max="10" step="1"></div>
       <label class="check"><input type="checkbox" id="srcBank"><span data-i18n="srcBank"></span></label>
       <p class="bankline sub" id="bankLine"></p>
       <div id="topicBox" class="sub" hidden>
@@ -613,6 +713,7 @@ button.sc-card:not(:disabled):hover{translate:0 -3px}
     <aside class="team">
       <div class="team-card" data-team="0">
         <span class="tname"></span><span class="tscore">0</span><span class="tdelta"></span>
+        <button type="button" class="dbl" data-dbl="0" hidden><b></b><small></small><kbd>Q</kbd></button>
         <span class="tprog" hidden><i></i></span>
         <span class="tadj"><button type="button" data-adj="-1" aria-label="Take points away">−</button><button type="button" data-adj="1" aria-label="Add points">+</button></span>
       </div>
@@ -622,6 +723,7 @@ button.sc-card:not(:disabled):hover{translate:0 -3px}
     <aside class="team">
       <div class="team-card" data-team="1">
         <span class="tname"></span><span class="tscore">0</span><span class="tdelta"></span>
+        <button type="button" class="dbl" data-dbl="1" hidden><b></b><small></small><kbd>O</kbd></button>
         <span class="tprog" hidden><i></i></span>
         <span class="tadj"><button type="button" data-adj="-1" aria-label="Take points away">−</button><button type="button" data-adj="1" aria-label="Add points">+</button></span>
       </div>
@@ -654,13 +756,14 @@ const DEFAULTS = {
   lang: 'en', teamNames: ['', ''],
   winMode: 'questions', questionCount: 10, targetScore: 50, suddenDeath: true,
   readDelay: 2, buzzTime: 20, answerTime: 12, stealTime: 8, falseStartLock: 1.5,
-  pointsCorrect: 10, pointsSteal: 5, wrongPenalty: 5, steal: true,
+  pointsCorrect: 10, pointsSteal: 5, wrongPenalty: 5, steal: true, answerMode: 'buzz', doubleCards: 1,
+  trafficLevel: 'ramp', trafficTime: 60, trafficGuesses: 6,
   shuffleQuestions: true, shuffleChoices: true, hideChoices: false, sound: true,
   topics: [],
-  sources: { boxsum: true, cubes: true, poker: true, secretcode: true, bank: false }, boxLevel: 'ramp', cubeLevel: 'ramp', boxTime: 60, pokerLevel: 'ramp', pokerTime: 20, codeLevel: 'ramp', codeTime: 90, order: 'rounds'
+  sources: { boxsum: true, cubes: true, poker: true, secretcode: true, traffic: false, bank: false }, boxLevel: 'ramp', cubeLevel: 'ramp', boxTime: 60, pokerLevel: 'ramp', pokerTime: 20, codeLevel: 'ramp', codeTime: 90, order: 'rounds'
 };
 const FIXED = { countdown: 3, inputGrace: 350, revealGrace: 600 };
-const KEYS = { buzz: ['a', 'l'], pause: 'p', mute: 'm', fullscreen: 'f' };
+const KEYS = { buzz: ['a', 'l'], double: ['q', 'o'], pause: 'p', mute: 'm', fullscreen: 'f' };
 
 /* Placeholder questions so the game is playable before the real bank arrives. */
 const DEMO_BANK = {
@@ -850,31 +953,36 @@ function solveBoxSum(grid, target) {
   eachBox(grid, (r1, c1, r2, c2, sum) => { if (Math.abs(sum - target) < 1e-9) out.push([r1, c1, r2, c2]); });
   return out;
 }
+/* Answers are kept well above single digits, and every level needs some "big" rectangles (3 or more numbers),
+   so a team that only looks for neighbouring pairs comes up short. From level 3 negative numbers appear and at least
+   one matching rectangle uses one, so a positive number can be cancelled out. `time` scales the counting time. */
 const BOX_LEVELS = {
-  1: { rows: 3, cols: 3, max: 5, neg: 0, blank: 0.15, gap: 0, count: [2, 5] },
-  2: { rows: 4, cols: 4, max: 6, neg: 0, blank: 0.15, gap: 0, count: [3, 7] },
-  3: { rows: 4, cols: 5, max: 7, neg: 0.25, blank: 0.12, gap: 0, count: [3, 8] },
-  4: { rows: 5, cols: 5, max: 9, neg: 0.25, blank: 0.12, gap: 0.08, count: [4, 10] }
+  1: { rows: 3, cols: 4, max: 6, neg: 0, blank: 0.1, gap: 0, count: [4, 7], big: 1, time: 0.75 },
+  2: { rows: 4, cols: 4, max: 7, neg: 0, blank: 0.12, gap: 0, count: [6, 10], big: 2, time: 1 },
+  3: { rows: 4, cols: 5, max: 8, neg: 0.22, blank: 0.1, gap: 0, count: [8, 13], big: 3, time: 1.25 },
+  4: { rows: 5, cols: 5, max: 9, neg: 0.25, blank: 0.1, gap: 0.06, count: [10, 16], big: 4, time: 1.5 },
+  5: { rows: 5, cols: 6, max: 9, neg: 0.3, blank: 0.08, gap: 0.05, count: [13, 20], big: 5, time: 1.75 }
 };
-const BOX_FALLBACK = { grid: [[2, 3, 1], [null, 4, 2], [5, 1, 3]], target: 5 };
-/* Builds a random board, then picks a target whose answer is a sensible size for the level
-   and needs at least one rectangle of two or more numbers. */
+const BOX_FALLBACK = { grid: [[2, 3, 1, 4], [null, 4, 2, 1], [5, 1, 3, 2]], target: 6 };
+/* Builds a random board, then picks a target whose answer is a sensible size for the level. */
 function generateBoxSum(level, rng = Math.random, id = 'box') {
   const lv = BOX_LEVELS[level] || BOX_LEVELS[1];
   const int = (a, b) => a + Math.floor(rng() * (b - a + 1));
-  for (let attempt = 0; attempt < 400; attempt++) {
+  for (let attempt = 0; attempt < 600; attempt++) {
     const grid = Array.from({ length: lv.rows }, () => Array.from({ length: lv.cols }, () => {
       const x = rng();
       if (x < lv.gap) return '#';
       if (x < lv.gap + lv.blank) return null;
-      return rng() < lv.neg ? -int(1, 3) : int(1, lv.max);
+      return rng() < lv.neg ? -int(1, 4) : int(1, lv.max);
     }));
-    const tally = new Map();
-    eachBox(parseBoxGrid(grid), (r1, c1, r2, c2, sum, numbered) => {
-      const t = tally.get(sum) || { n: 0, multi: false };
-      t.n++; if (numbered >= 2) t.multi = true; tally.set(sum, t);
+    const parsed = parseBoxGrid(grid), tally = new Map();
+    eachBox(parsed, (r1, c1, r2, c2, sum, numbered) => {
+      const t = tally.get(sum) || { n: 0, big: 0, neg: 0 };
+      t.n++; if (numbered >= 3) t.big++;
+      if (lv.neg) { let hasNeg = false; for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) if (parsed[r][c].v < 0) hasNeg = true; if (hasNeg) t.neg++; }
+      tally.set(sum, t);
     });
-    const targets = [...tally].filter(([sum, t]) => sum >= 3 && t.multi && t.n >= lv.count[0] && t.n <= lv.count[1]).map(([sum]) => sum);
+    const targets = [...tally].filter(([sum, t]) => sum >= 4 && t.n >= lv.count[0] && t.n <= lv.count[1] && t.big >= lv.big && (!lv.neg || t.neg >= 1)).map(([sum]) => sum);
     if (targets.length) return { id, type: 'boxsum', topic: 'Box Sum', level: String(level), grid, target: targets[int(0, targets.length - 1)] };
   }
   return { id, type: 'boxsum', topic: 'Box Sum', level: String(level), ...BOX_FALLBACK };
@@ -1299,20 +1407,182 @@ QuestionTypes.secretcode = {
   answerLabel: q => ({ label: '', text: q.answer.map(i => scLetter(i) + '(' + (i + 1) + ')').join(' ') }),
   valueLabel(q, value) { return this.valid(q, value) ? { label: '', text: scCodeOf(value).split('').join(' ') } : null; }
 };
+/* ---- Equation Traffic Light (等式紅綠燈): guess a hidden 9-cell equation.
+   Cells hold 0–9 or + − × ÷ ^ =. The equation needs at least one "=", every part between "=" signs has the same value,
+   two symbols never touch, and it starts and ends with a digit. × ÷ before + −, ^ before both.
+   A guess is any 9 cells (it need not be a true equation). Green: right symbol, right place. Yellow: in the equation,
+   another place. Red: not in it, or every copy of it is already marked green or yellow.
+   One public board: the teams take turns, and the earlier on the shared board a team gets all green, the more points. ---- */
+const TL_LEN = 9;
+const TL_OPS = { 1: ['+', '−'], 2: ['+', '−', '×', '÷'], 3: ['+', '−', '×', '÷', '^'], 4: ['+', '−', '×', '÷', '^'] };
+const TL_ALIAS = { '-': '−', '–': '−', '*': '×', 'x': '×', 'X': '×', '/': '÷', ':': '÷' };
+const tlIsDigit = c => c >= '0' && c <= '9';
+function tlCells(v) {
+  const list = Array.isArray(v) ? v.map(String) : Array.from(String(v).replace(/\s+/g, ''));
+  return list.map(c => TL_ALIAS[c] || c);
+}
+/* Value of one side ("12+3×4"), or null if it does not make sense. exact: every ÷ divides exactly. */
+function tlEval(cells) {
+  const toks = []; let num = '';
+  for (const c of cells) {
+    if (tlIsDigit(c)) { num += c; continue; }
+    if (!num) return null;
+    toks.push(Number(num), c); num = '';
+  }
+  if (!num) return null;
+  toks.push(Number(num));
+  let exact = true;
+  const t = toks.slice();
+  for (let i = t.length - 2; i > 0; i -= 2) if (t[i] === '^') t.splice(i - 1, 3, Math.pow(t[i - 1], t[i + 1]));   // ^ first, right to left
+  for (let i = 1; i < t.length;) {                                                                              // then × ÷, left to right
+    if (t[i] === '×') t.splice(i - 1, 3, t[i - 1] * t[i + 1]);
+    else if (t[i] === '÷') { if (t[i + 1] === 0) return null; if (t[i - 1] % t[i + 1] !== 0) exact = false; t.splice(i - 1, 3, t[i - 1] / t[i + 1]); }
+    else i += 2;
+  }
+  let v = t[0];
+  for (let i = 1; i < t.length; i += 2) v = t[i] === '+' ? v + t[i + 1] : v - t[i + 1];
+  return Number.isFinite(v) ? { v, exact } : null;
+}
+/* Is this a true equation? strict: also no numbers with a leading zero, and every ÷ divides exactly (for set equations). */
+function tlCheck(cells, strict = false) {
+  if (cells.length !== TL_LEN || !cells.every(c => tlIsDigit(c) || c === '=' || TL_OPS[3].includes(c))) return null;
+  if (!tlIsDigit(cells[0]) || !tlIsDigit(cells[TL_LEN - 1])) return null;
+  for (let i = 1; i < TL_LEN; i++) if (!tlIsDigit(cells[i]) && !tlIsDigit(cells[i - 1])) return null;
+  if (strict) for (let i = 0; i < TL_LEN - 1; i++) if (cells[i] === '0' && tlIsDigit(cells[i + 1]) && (i === 0 || !tlIsDigit(cells[i - 1]))) return null;
+  const parts = []; let cur = [];
+  cells.forEach(c => { if (c === '=') { parts.push(cur); cur = []; } else cur.push(c); });
+  parts.push(cur);
+  if (parts.length < 2) return null;
+  const vals = parts.map(tlEval);
+  if (vals.some(x => !x || (strict && !x.exact))) return null;
+  return vals.every(x => Math.abs(x.v - vals[0].v) < 1e-9) ? { value: vals[0].v, parts: parts.length } : null;
+}
+/* Colours for one guess, the same way as the website: greens first, then yellows while copies are left. */
+function tlMarks(secret, guess) {
+  const marks = Array(TL_LEN).fill('r'), left = {};
+  for (let i = 0; i < TL_LEN; i++) {
+    if (guess[i] === secret[i]) marks[i] = 'g';
+    else left[secret[i]] = (left[secret[i]] || 0) + 1;
+  }
+  for (let i = 0; i < TL_LEN; i++) if (marks[i] !== 'g' && left[guess[i]] > 0) { marks[i] = 'y'; left[guess[i]]--; }
+  return marks;
+}
+/* Points for all green on step k of the shared board (1 = first guess): the last step earns 1, each earlier step 1 more. */
+const tlStake = (k, max) => Math.max(1, max - k + 1);
+/* Level 1: + − · 2: + − × ÷ (at least one × or ÷) · 3: adds ^ (used) · 4: a chain with two "=" signs. */
+function generateTraffic(level, rng = Math.random, id = 'traffic') {
+  const lv = clamp(Number(level) || 1, 1, 4), ops = TL_OPS[lv];
+  const int = (a, b) => a + Math.floor(rng() * (b - a + 1));
+  const term = () => (lv >= 3 && rng() < 0.45) ? String(int(2, 9)) + '^' + String(int(2, 3)) : String(rng() < 0.55 ? int(1, 9) : int(10, 99));
+  const pool = new Map();   // value → list of sides, each a string of cells
+  const add = str => { const x = tlEval(Array.from(str)); if (!x || !x.exact || !Number.isInteger(x.v) || Math.abs(x.v) > 999) return; const k = x.v; if (!pool.has(k)) pool.set(k, new Set()); pool.get(k).add(str); };
+  for (let i = 0; i < 4000; i++) {
+    const n = int(1, 3); let str = term();
+    for (let j = 1; j < n; j++) str += (lv >= 2 && rng() < 0.5 ? ops[int(2, 3)] : ops[int(0, 1)]) + term();
+    add(str);
+    if (i < 400) add(String(int(0, 999)));
+  }
+  const needs = cells => lv === 1 ? cells.some(c => c === '+' || c === '−')
+    : lv === 2 ? cells.some(c => c === '×' || c === '÷')
+    : lv === 3 ? cells.includes('^') : cells.filter(c => c === '=').length === 2;
+  const hasOp = str => /[+−×÷^]/.test(str);
+  const found = [];
+  for (const [, set] of pool) {
+    if (set.size < 2) continue;
+    const sides = shuffled([...set], rng).slice(0, 40);
+    for (const a of sides) for (const b of sides) {
+      if (a === b) continue;
+      if (lv < 4 && a.length + b.length + 1 === TL_LEN && (hasOp(a) || hasOp(b))) found.push(a + '=' + b);
+      if (lv === 4) for (const c of sides) if (c !== a && c !== b && a.length + b.length + c.length + 2 === TL_LEN && [a, b, c].filter(hasOp).length >= 2) found.push(a + '=' + b + '=' + c);
+    }
+    if (found.length > 400) break;
+  }
+  /* Leave out filler moves (×1, ÷1, 1×, +0 …) and prefer "something = a number", which reads most naturally. */
+  const boring = str => /(^|[^\d])[01][×÷^]|[×÷^][01](?!\d)|[+−]0(?!\d)|(^|[^\d])0[+−]/.test(str) || /(^|[+−=])(\d+(?:\^\d)?)[−÷]\2(?![\d×÷^])|[+−](\d+)(?![\d×÷^])[^=]*−\3(?![\d×÷^])|−(\d+)\+\4(?![\d×÷^])/.test(str);
+  const usable = shuffled(found, rng).filter(str => { const cells = Array.from(str); return !boring(str) && needs(cells) && tlCheck(cells, true); });
+  const plain = usable.filter(str => str.split('=').some(side => !hasOp(side)));
+  const good = (plain.length && rng() < 0.75 ? plain : usable)[0];
+  const secret = good || ['12+3+4=19', '13×3−4=35', '2^3+11=19', '2+2=4=1+3'][lv - 1];
+  return { id, type: 'traffic', topic: 'Equation Traffic Light', level: String(lv), secret, ops };
+}
+QuestionTypes.traffic = {
+  input: 'traffic',
+  turns: true,   // the teams take turns on one public board
+  defaultPrompt: () => ({ en: 'Guess the hidden 9-cell equation. Teams take turns; every clue is shared.', zh: '估出隱藏的 9 格等式。兩隊輪流估，所有線索公開。' }),
+  valid: (q, v) => Array.isArray(v) && v.length === TL_LEN && v.every(c => tlIsDigit(c) || c === '=' || q.ops.includes(c)),
+  normalise(raw, q) {
+    const cells = tlCells(raw.secret ?? raw.answer ?? '');
+    if (cells.length !== TL_LEN) throw new Error('"secret" must be exactly 9 cells, e.g. "12+3+4=19"');
+    if (!tlCheck(cells)) throw new Error('"secret" ' + cells.join('') + ' is not a true equation (no two symbols side by side; starts and ends with a digit)');
+    const level = clamp(Number(raw.level) || (cells.includes('^') ? 3 : cells.some(c => c === '×' || c === '÷') ? 2 : 1), 1, 4);
+    q.ops = Array.isArray(raw.ops) ? tlCells(raw.ops).filter(c => TL_OPS[3].includes(c)) : TL_OPS[level].slice();
+    cells.forEach(c => { if (!tlIsDigit(c) && c !== '=' && !q.ops.includes(c)) q.ops.push(c); });
+    q.level = q.level || String(level);
+    q.cells = cells; q.answer = cells.join('');
+    const n = v => (v === undefined || v === null || !Number.isFinite(Number(v))) ? null : Number(v);
+    q.maxGuesses = n(raw.maxGuesses); q.turnTime = n(raw.turnTime);
+    return q;
+  },
+  check(q, value) { return this.valid(q, value) && value.join('') === q.answer; },
+  answerLabel: q => ({ label: '', text: q.cells.join(' ') }),
+  valueLabel(q, value) { return Array.isArray(value) ? { label: '', text: value.join('') } : null; }
+};
 const topicKey = q => pickLang(q.topic, 'en');
+/* Questions that both teams can answer at the same time: one value per team, typed or tapped. */
+const lockable = q => ['choice', 'number'].includes(QuestionTypes[q.type].input) && !QuestionTypes[q.type].duel;
+/* Field names used by the classroom question banks Claude writes ("question", "options", "explanation", "timeLimitSec")
+   are accepted as well as the game's own ("prompt", "choices", "explain", "buzzTime"). */
+const TYPE_ALIASES = { numeric: 'num', number: 'num', multiple: 'mc', choice: 'mc' };
 function normaliseQuestion(raw, i) {
   if (!raw || typeof raw !== 'object') throw new Error('not an object');
+  raw = { ...raw };
+  if (raw.prompt === undefined && raw.question !== undefined) raw.prompt = raw.question;
+  if (raw.choices === undefined && Array.isArray(raw.options)) raw.choices = raw.options;
+  if (raw.explain === undefined && raw.explanation !== undefined) raw.explain = raw.explanation;
+  if (raw.buzzTime === undefined && raw.timeLimitSec !== undefined) raw.buzzTime = raw.timeLimitSec;
+  if (typeof raw.type === 'string' && TYPE_ALIASES[raw.type]) raw.type = TYPE_ALIASES[raw.type];
   const type = raw.type || (raw.deck && raw.clues ? 'secretcode' : raw.cards ? 'poker' : raw.heights ? 'cubes' : raw.grid ? 'boxsum' : Array.isArray(raw.choices) ? 'mc' : 'num');
   const def = QuestionTypes[type];
   if (!def) throw new Error('unknown type "' + type + '"');
   const noPrompt = raw.prompt === undefined || raw.prompt === null || raw.prompt === '';
   if (noPrompt && !def.defaultPrompt) throw new Error('missing "prompt"');
   const numOrNull = v => (v === undefined || v === null || v === '' || !Number.isFinite(Number(v))) ? null : Number(v);
-  return def.normalise(raw, {
+  const q = def.normalise(raw, {
     id: raw.id != null ? String(raw.id) : 'q' + (i + 1), type, prompt: noPrompt ? def.defaultPrompt(raw) : raw.prompt,
     topic: raw.topic || '', level: raw.level || '', explain: raw.explain || '',
-    points: numOrNull(raw.points), time: numOrNull(raw.time), stealTime: numOrNull(raw.stealTime), buzzTime: numOrNull(raw.buzzTime), readTime: numOrNull(raw.readTime)
+    points: numOrNull(raw.points), time: numOrNull(raw.time), stealTime: numOrNull(raw.stealTime), buzzTime: numOrNull(raw.buzzTime), readTime: numOrNull(raw.readTime),
+    bankRound: Number.isInteger(raw.round) ? raw.round : null, backup: !!raw.backup
   });
+  /* "mode": "both" = both teams answer at once and lock in; the answers are revealed together. */
+  if (raw.mode !== undefined && raw.mode !== null) {
+    if (raw.mode !== 'both' && raw.mode !== 'buzz') throw new Error('"mode" must be "buzz" or "both"');
+    if (raw.mode === 'both' && !lockable(q)) throw new Error('"mode": "both" works with multiple-choice and number questions only');
+    q.mode = raw.mode;
+  }
+  /* "traps": wrong answers that come from a known mistake, with what the mistake was. {"103": "Worked left to right"} */
+  q.traps = [];
+  if (raw.traps && typeof raw.traps === 'object') {
+    const list = Array.isArray(raw.traps) ? raw.traps.map(t => [t && t.value, t && (t.note ?? t.why)]) : Object.entries(raw.traps);
+    list.forEach(([value, note]) => {
+      if (value === undefined || value === null || !note) throw new Error('each trap needs a value and a note');
+      if (def.input === 'choice') {
+        const k = q.choices.findIndex(c => c.text === value);
+        const key = k >= 0 ? q.choices[k].key : (/^[A-Fa-f]$/.test(String(value)) ? LABELS.indexOf(String(value).toUpperCase()) : -1);
+        if (key < 0 || key >= q.choices.length) throw new Error('trap "' + value + '" is not one of the choices');
+        q.traps.push({ key, note });
+      } else {
+        if (!Number.isFinite(parseNum(value))) throw new Error('trap "' + value + '" is not a number');
+        q.traps.push({ num: parseNum(value), note });
+      }
+    });
+  }
+  return q;
+}
+/* The mistake behind a wrong answer, if the question names it. */
+function trapNote(q, value) {
+  if (!q.traps || value === null || value === undefined) return null;
+  const hit = QuestionTypes[q.type].input === 'choice' ? q.traps.find(t => t.key === value) : q.traps.find(t => Math.abs(t.num - parseNum(value)) < 1e-9);
+  return hit ? hit.note : null;
 }
 function normaliseBank(raw) {
   const list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.questions) ? raw.questions : null);
@@ -1322,19 +1592,22 @@ function normaliseBank(raw) {
     try { questions.push(normaliseQuestion(item, i)); }
     catch (e) { errors.push('#' + (i + 1) + (item && item.id != null ? ' (' + item.id + ')' : '') + ': ' + e.message); }
   });
-  return { title: (raw && !Array.isArray(raw) && raw.title) || '', questions, errors };
+  const obj = (raw && !Array.isArray(raw)) ? raw : {};
+  return { title: obj.title || obj.theme || '', questions, errors, keepOrder: !!obj.keepOrder, rounds: (obj.rounds && typeof obj.rounds === 'object') ? obj.rounds : null };
 }
 /* Which kind of question goes in each slot of a match.
    'rounds': one kind at a time, split as evenly as possible (the first kinds get any extra questions).
    'alternate': the kinds take turns, question by question.
-   A first-to-target match always alternates, because it can end at any moment. */
-const KIND_ORDER = ['boxsum', 'cubes', 'poker', 'secretcode', 'bank'];
+   A first-to-target match always alternates, because it can end at any moment.
+   A bank whose questions carry their own round numbers is played whole, in its own rounds;
+   the generated kinds share what is left of the question count (at least 3 each). */
+const KIND_ORDER = ['boxsum', 'cubes', 'poker', 'secretcode', 'traffic', 'bank'];
 const activeKinds = s => KIND_ORDER.filter(k => s.sources && s.sources[k]);
 const usesRounds = s => s.order === 'rounds' && s.winMode !== 'target' && activeKinds(s).length > 1;
-function planKinds(s, bankSize) {
+function planKinds(s, bankSize, bankRounds = false) {
   const kinds = activeKinds(s);
   if (!kinds.length) return [];
-  if (kinds.length === 1 && kinds[0] === 'bank') return Array(s.winMode === 'target' ? bankSize : Math.min(bankSize, clamp(Math.round(s.questionCount), 1, 200))).fill('bank');
+  if (kinds.length === 1 && kinds[0] === 'bank') return Array(s.winMode === 'target' || bankRounds ? bankSize : Math.min(bankSize, clamp(Math.round(s.questionCount), 1, 200))).fill('bank');
   const n = s.winMode === 'target' ? 40 : clamp(Math.round(s.questionCount), 1, 200);
   if (!usesRounds(s)) {
     const plan = []; let used = 0;
@@ -1345,47 +1618,94 @@ function planKinds(s, bankSize) {
     }
     return plan;
   }
-  const share = kinds.map((k, j) => Math.floor(n / kinds.length) + (j < n % kinds.length ? 1 : 0));
   const b = kinds.indexOf('bank');
+  if (b >= 0 && bankRounds && bankSize > 0) {
+    const others = kinds.filter(k => k !== 'bank'), rest = Math.max(n - bankSize, 3 * others.length);
+    const share = others.map((k, j) => Math.floor(rest / others.length) + (j < rest % others.length ? 1 : 0));
+    return kinds.flatMap(k => k === 'bank' ? Array(bankSize).fill('bank') : Array(share[others.indexOf(k)]).fill(k));
+  }
+  const share = kinds.map((k, j) => Math.floor(n / kinds.length) + (j < n % kinds.length ? 1 : 0));
   if (b >= 0 && share[b] > bankSize) {          // too few bank questions: the generated kinds take the rest
     let extra = share[b] - bankSize; share[b] = bankSize;
     for (let j = 0; extra > 0; j = (j + 1) % kinds.length) if (j !== b) { share[j]++; extra--; }
   }
   return kinds.flatMap((k, j) => Array(share[j]).fill(k));
 }
-function pickQuestions(questions, s, rng = Math.random) {
+/* "Easy to hard" as a sawtooth (Game-Anything level design): climb, drop back one band to consolidate, climb again,
+   and finish on the unique hardest question. 6 Box Sum puzzles: 1 2 3 4 3 5. */
+function sawtooth(n, lo, hi) {
+  if (n <= 0) return [];
+  if (n === 1) return [hi];
+  if (hi - lo < 3) return Array.from({ length: n }, (_, i) => lo + Math.min(hi - lo, Math.floor(i * (hi - lo + 1) / n)));   // too few levels for teeth: thirds, as before
+  if (n <= hi - lo + 1) return Array.from({ length: n }, (_, i) => i === n - 1 ? hi : Math.min(hi - 1, Math.round(lo + (hi - lo) * i / (n - 1))));
+  const out = [];
+  for (let v = lo; v < hi && out.length < n - 1; v++) out.push(v);
+  for (let k = 0; out.length < n - 1; k++) out.push(Math.max(lo, hi - 2 + (k % 2)));
+  out.push(hi);
+  return out;
+}
+const RAMP = { boxsum: [1, 5], cubes: [1, 3], poker: [1, 3], secretcode: [1, 3], traffic: [1, 4] };
+const bankRoundOf = q => (q.bankRound === null || q.bankRound === undefined) ? Infinity : q.bankRound;
+function pickQuestions(questions, s, rng = Math.random, meta = {}) {
   const kinds = activeKinds(s);
   let pool = s.topics && s.topics.length ? questions.filter(q => s.topics.includes(topicKey(q))) : questions.slice();
-  if (s.shuffleQuestions) pool = shuffled(pool, rng);
+  if (s.shuffleQuestions && !meta.keepOrder) pool = shuffled(pool, rng);
   pool = pool.map(q => (q.type === 'mc' && s.shuffleChoices && q.shuffle) ? { ...q, choices: shuffled(q.choices, rng) } : q);
+  const backups = pool.filter(q => q.backup);
+  pool = pool.filter(q => !q.backup);
+  const bankRounds = pool.some(q => q.bankRound !== null && q.bankRound !== undefined);
+  if (bankRounds) pool = pool.map((q, i) => [q, i]).sort((x, y) => bankRoundOf(x[0]) - bankRoundOf(y[0]) || x[1] - y[1]).map(x => x[0]);
   if (!kinds.length) return { main: [], spare: [] };
+  const rounds = usesRounds(s) || (bankRounds && kinds.length === 1 && kinds[0] === 'bank' && s.winMode !== 'target');
+  /* Round labels: one round per kind, and one per round number inside a round-numbered bank. */
+  const label = list => {
+    if (!rounds) return list;
+    const key = q => q._kind === 'bank' ? 'bank:' + bankRoundOf(q) : q._kind;
+    const order = [], size = {};
+    list.forEach(q => { const k = key(q); if (!(k in size)) { order.push(k); size[k] = 0; } size[k]++; });
+    const seen = {};
+    return list.map(q => {
+      const k = key(q), first = !seen[k]; seen[k] = true;
+      const info = q._kind === 'bank' && meta.rounds ? meta.rounds[String(q.bankRound)] : null;
+      const lockAll = list.filter(x => key(x) === k).every(x => (x.mode || s.answerMode) === 'both' && lockable(x));
+      const round = { n: order.indexOf(k) + 1, of: order.length, kind: q._kind, count: size[k], title: info && info.title || null, intro: info && info.intro || null, lock: lockAll };
+      const { _kind, ...rest } = q;
+      return { ...rest, round, roundStart: first };
+    });
+  };
   if (kinds.length === 1 && kinds[0] === 'bank') {
-    if (s.winMode === 'target') return { main: pool, spare: [] };
-    const k = clamp(Math.round(s.questionCount), 1, pool.length || 1);
-    return { main: pool.slice(0, k), spare: pool.slice(k) };
+    if (s.winMode === 'target') return { main: pool, spare: backups };
+    const k = bankRounds ? pool.length : clamp(Math.round(s.questionCount), 1, pool.length || 1);
+    return { main: label(pool.slice(0, k).map(q => ({ ...q, _kind: 'bank' }))), spare: backups.concat(pool.slice(k)) };
   }
-  const plan = planKinds(s, pool.length), rounds = usesRounds(s), totals = {};
+  const plan = planKinds(s, pool.length, bankRounds), totals = {};
   plan.forEach(k => { totals[k] = (totals[k] || 0) + 1; });
-  const present = kinds.filter(k => totals[k]);
-  const generators = { boxsum: generateBoxSum, cubes: generateCubes, poker: generatePoker, secretcode: generateSecretCode }, levels = { boxsum: s.boxLevel, cubes: s.cubeLevel, poker: s.pokerLevel, secretcode: s.codeLevel };
+  const generators = { boxsum: generateBoxSum, cubes: generateCubes, poker: generatePoker, secretcode: generateSecretCode, traffic: generateTraffic }, levels = { boxsum: s.boxLevel, cubes: s.cubeLevel, poker: s.pokerLevel, secretcode: s.codeLevel, traffic: s.trafficLevel };
   // Poker: memorise for pokerTime, then 30 s to decide and buzz (as in the original), then 15 s for each team to tap 2 cards.
   // Secret Code: deduce for codeTime, then at least 20 s to tap/type 4 cards (and at least 15 s on steal).
-  const timing = kind => kind === 'poker' ? { readTime: s.pokerTime, buzzTime: 30, time: 15 }
+  // Box Sum: harder boards get more counting time (BOX_LEVELS[..].time).
+  const timing = (kind, lvl) => kind === 'poker' ? { readTime: s.pokerTime, buzzTime: 30, time: 15 }
     : kind === 'secretcode' ? { buzzTime: s.codeTime, time: Math.max(s.answerTime, 20), stealTime: Math.max(s.stealTime, 15) }
+    : kind === 'traffic' ? { turnTime: s.trafficTime, maxGuesses: s.trafficGuesses, readTime: 2 }
+    : kind === 'boxsum' ? { buzzTime: Math.round(s.boxTime * ((BOX_LEVELS[lvl] || BOX_LEVELS[2]).time) / 5) * 5 }
     : { buzzTime: s.boxTime };
-  // "Easy to hard" climbs over `outOf` questions: the first third easy, the middle third normal, the last third hard.
-  const level = (kind, pos, outOf) => levels[kind] === 'ramp' ? 1 + Math.min(2, Math.floor(pos * 3 / outOf)) : (Number(levels[kind]) || 1);
-  const generate = (kind, lvl, i) => normaliseQuestion({ ...generators[kind](lvl, rng, kind + (i + 1)), ...timing(kind) }, i);
+  const ramps = {};
+  const level = (kind, j) => {
+    if (levels[kind] !== 'ramp') return Number(levels[kind]) || 1;
+    if (!ramps[kind]) ramps[kind] = sawtooth(totals[kind] || 1, ...RAMP[kind]);
+    return ramps[kind][Math.min(j, ramps[kind].length - 1)];
+  };
+  const generate = (kind, lvl, i) => normaliseQuestion({ ...generators[kind](lvl, rng, kind + (i + 1)), ...timing(kind, lvl) }, i);
   const seen = {}; let used = 0;
   const main = plan.map((kind, i) => {
     const j = seen[kind] = (seen[kind] === undefined ? 0 : seen[kind] + 1);
-    // In rounds the difficulty climbs inside each round; when the kinds take turns it climbs across the whole match.
-    const q = kind === 'bank' ? pool[used++] : generate(kind, rounds ? level(kind, j, totals[kind]) : level(kind, i, plan.length), i);
-    return rounds ? { ...q, round: { n: present.indexOf(kind) + 1, of: present.length, kind, count: totals[kind] }, roundStart: j === 0 } : q;
+    const q = kind === 'bank' ? pool[used++] : generate(kind, level(kind, j), i);
+    return { ...q, _kind: kind };
   });
   const gen = kinds.filter(k => k !== 'bank');   // tie-break questions: generated, at the hardest level of "easy to hard"
-  const spare = s.winMode === 'target' ? [] : Array.from({ length: 3 }, (_, x) => generate(gen[x % gen.length], level(gen[x % gen.length], 1, 1), plan.length + x));
-  return { main, spare };
+  const hardest = k => levels[k] === 'ramp' ? RAMP[k][1] : (Number(levels[k]) || 1);
+  const spare = s.winMode === 'target' ? [] : backups.concat(gen.length ? Array.from({ length: 3 }, (_, x) => generate(gen[x % gen.length], hardest(gen[x % gen.length]), plan.length + x)) : []);
+  return { main: rounds ? label(main) : main.map(({ _kind, ...q }) => q), spare };
 }
 
 /* ==========================================================================
@@ -1394,6 +1714,10 @@ function pickQuestions(questions, s, rng = Math.random) {
       keeps this engine on the host screen and only replaces where intents come from.
 
       countdown → reading → open → answering → (steal) → reveal → next … → over
+      Lock-in questions ("both" mode): reading → lock → reveal. Both teams answer within one window; each answer
+      is locked privately and nothing is revealed until both are in or time runs out (Game-Anything multi-seat rule:
+      buffer each seat's commitment, resolve once from the same state).
+      Double card: before buzzing / locking a team may stake it on the question; its points won or lost there are doubled.
    ========================================================================== */
 function createEngine({ now = () => Date.now() } = {}) {
   const listeners = new Set();
@@ -1403,38 +1727,92 @@ function createEngine({ now = () => Date.now() } = {}) {
   const setTimer = ms => { S.duration = ms; S.deadline = ms > 0 ? now() + ms : 0; S.phaseAt = now(); };
   const pointsOf = q => q.points ?? cfg.pointsCorrect;
   const stealPointsOf = q => (q.points != null && cfg.pointsCorrect > 0) ? Math.round(q.points * cfg.pointsSteal / cfg.pointsCorrect) : cfg.pointsSteal;
+  const penaltyOf = q => (q.points != null && cfg.pointsCorrect > 0) ? Math.round(q.points * cfg.wrongPenalty / cfg.pointsCorrect) : cfg.wrongPenalty;
+  const lockMode = q => (q.mode || cfg.answerMode) === 'both' && lockable(q);
+  const mult = team => S.doubled && S.doubled[team] ? 2 : 1;
   const live = () => !S.paused && S.phase !== 'idle' && S.phase !== 'over';
 
   function start(settings, picked) {
     cfg = settings; queue = picked.main.slice(); spares = picked.spare.slice();
     S = { phase: 'countdown', paused: false, qIndex: -1, total: queue.length, question: null, scores: [0, 0], delta: [0, 0],
       active: null, firstBuzz: null, buzzMs: null, lockedUntil: [0, 0], struck: [], attempts: [], deadline: 0, duration: 0,
-      phaseAt: now(), openAt: 0, acceptFrom: 0, remaining: 0, result: null, log: [], overtime: false, winner: null };
+      phaseAt: now(), openAt: 0, acceptFrom: 0, remaining: 0, result: null, log: [], overtime: false, winner: null,
+      locks: [null, null], doubled: [false, false], doubles: [cfg.doubleCards || 0, cfg.doubleCards || 0], board: [], turnGames: 0 };
     setTimer(cfg.countdown * 1000);
     emit('countdown');
   }
   function nextQuestion() {
     S.qIndex++; S.question = queue[S.qIndex];
     S.active = null; S.firstBuzz = null; S.buzzMs = null; S.struck = []; S.attempts = []; S.result = null; S.delta = [0, 0]; S.lockedUntil = [0, 0];
+    S.locks = [null, null]; S.doubled = [false, false]; S.board = [];
     if (S.question.roundStart) { S.phase = 'intro'; S.deadline = 0; S.duration = 0; S.phaseAt = now(); emit('round'); return; }
     beginReading();
   }
   function beginReading() {
     const read = S.question.readTime ?? cfg.readDelay;
     S.phase = 'reading'; setTimer(read * 1000); emit('question');
-    if (read <= 0) openBuzz();
+    if (read <= 0) openNext();
+  }
+  function openNext() { if (QuestionTypes[S.question.type].turns) openTurns(); else if (lockMode(S.question)) openLock(); else openBuzz(); }
+  /* Shared board (Equation Traffic Light): every guess and its lights are public, and the teams take turns.
+     The first puzzle starts with the left team, the next with the right team, and so on.
+     The two teams share the steps: a guess, or a turn that runs out of time, uses one step.
+     All green on step k earns (most steps − k + 1): with 6 steps, step 1 earns 6 and step 6 earns 1. */
+  const maxSteps = q => q.maxGuesses ?? cfg.trafficGuesses ?? 6;
+  const stepNow = () => S.board.length + 1;
+  const stakeNow = () => tlStake(stepNow(), maxSteps(S.question));
+  function openTurns() { S.board = []; S.turnGames++; startTurn((S.turnGames - 1) % 2); emit('open'); }
+  function startTurn(team) {
+    S.phase = 'turn'; S.active = team; S.openAt = now(); S.acceptFrom = now() + cfg.inputGrace;
+    setTimer((S.question.turnTime ?? cfg.trafficTime ?? 60) * 1000);
+  }
+  function turnMove(cells) {
+    const q = S.question, team = S.active, k = S.board.length + 1;
+    const ok = !!cells && QuestionTypes[q.type].check(q, cells);
+    S.board.push({ step: k, team, cells, marks: cells ? tlMarks(q.cells, cells) : null, timeout: !cells });
+    S.attempts.push({ team, value: cells, ok, timeout: !cells, phase: 'turn', ms: now() - S.openAt });
+    if (ok) { award(team, tlStake(k, maxSteps(q))); emit('correct', { team }); reveal('correct', team); return; }
+    emit(cells ? 'guess' : 'timeout', { team, quiet: true });
+    if (k >= maxSteps(q)) { reveal('none'); return; }
+    startTurn(1 - team);
+    emit('turn', { team: S.active });
   }
   function openBuzz() { S.phase = 'open'; S.openAt = now(); setTimer((S.question.buzzTime ?? cfg.buzzTime) * 1000); emit('open'); }
-  function award(team, p) { S.scores[team] += p; S.delta[team] += p; }
-  function penalise(team) {
+  /* One window for thinking and answering: the buzz time plus the answer time. */
+  function openLock() {
+    S.phase = 'lock'; S.locks = [null, null]; S.openAt = now(); S.acceptFrom = now() + cfg.inputGrace;
+    setTimer(((S.question.buzzTime ?? cfg.buzzTime) + (S.question.time ?? cfg.answerTime)) * 1000); emit('open');
+  }
+  function award(team, p) { p *= mult(team); S.scores[team] += p; S.delta[team] += p; }
+  function deduct(team, amount) {
     const before = S.scores[team];
-    S.scores[team] = Math.max(0, before - cfg.wrongPenalty);
+    S.scores[team] = Math.max(0, before - amount);
     S.delta[team] += S.scores[team] - before;
+  }
+  function penalise(team) { deduct(team, penaltyOf(S.question) * mult(team)); }
+  function lockIn(team, value) {
+    if (S.locks[team] || now() < S.acceptFrom) return;
+    const q = S.question;
+    if (inputOf(q) === 'choice' ? !q.choices.some(c => c.key === value) : !Number.isFinite(parseNum(value))) return;
+    S.locks[team] = { team, value, ok: QuestionTypes[q.type].check(q, value), timeout: false, phase: 'lock', ms: now() - S.openAt };
+    emit('lock', { team });
+    if (S.locks[0] && S.locks[1]) resolveLock();
+  }
+  /* Both answers are scored from the same question state, in a fixed order, then revealed together.
+     A wrong lock-in costs nothing, unless the team staked its double card on it: then it pays the question's points. */
+  function resolveLock() {
+    const q = S.question;
+    S.attempts = [0, 1].map(t => S.locks[t] || { team: t, value: null, ok: false, timeout: true, phase: 'lock', ms: S.duration });
+    S.attempts.forEach(a => { if (a.ok) award(a.team, pointsOf(q)); else if (S.doubled[a.team]) deduct(a.team, pointsOf(q)); });
+    const winners = S.attempts.filter(a => a.ok).map(a => a.team);
+    winners.forEach(team => emit('correct', { team }));
+    S.attempts.filter(a => !a.ok).forEach(a => emit(a.timeout ? 'timeout' : 'wrong', { team: a.team, quiet: true }));
+    reveal('lock', winners.length === 1 ? winners[0] : null);
   }
   function reveal(outcome, team = null) {
     S.phase = 'reveal'; S.active = null; S.deadline = 0; S.duration = 0; S.phaseAt = now();
-    S.result = { outcome, team, delta: S.delta.slice() };
-    S.log.push({ n: S.qIndex + 1, id: S.question.id, prompt: S.question.prompt, outcome, team, firstBuzz: S.firstBuzz, buzzMs: S.buzzMs, attempts: S.attempts.slice(), delta: S.delta.slice(), overtime: S.overtime });
+    S.result = { outcome, team, delta: S.delta.slice(), ok: [0, 1].map(t => S.attempts.some(a => a.team === t && a.ok)) };
+    S.log.push({ n: S.qIndex + 1, id: S.question.id, prompt: S.question.prompt, outcome, team, firstBuzz: S.firstBuzz, buzzMs: S.buzzMs, attempts: S.attempts.slice(), delta: S.delta.slice(), overtime: S.overtime, ok: S.result.ok.slice(), doubled: S.doubled.slice(), steps: QuestionTypes[S.question.type].turns ? S.board.length : null });
     emit('reveal', { outcome, team });
   }
   function missed(team, attempt) {
@@ -1488,8 +1866,10 @@ function createEngine({ now = () => Date.now() } = {}) {
   function onTimeout() {
     switch (S.phase) {
       case 'countdown': nextQuestion(); break;
-      case 'reading': openBuzz(); break;
+      case 'reading': openNext(); break;
       case 'open': emit('nobuzz'); reveal('none'); break;
+      case 'lock': resolveLock(); break;
+      case 'turn': turnMove(null); break;
       case 'answering':
       case 'steal':
         if (QuestionTypes[S.question.type].duel) duelPick(null, { timeout: true });
@@ -1501,6 +1881,9 @@ function createEngine({ now = () => Date.now() } = {}) {
     start, now,
     state: () => S,
     on(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+    stake: () => (S.phase === 'turn' || S.phase === 'reading') && S.question && QuestionTypes[S.question.type].turns ? stakeNow() : null,
+    step: () => stepNow(),
+    maxSteps: () => S.question ? maxSteps(S.question) : 0,
     remaining: () => S.paused ? S.remaining : (S.deadline ? Math.max(0, S.deadline - now()) : 0),
     tick() { if (live() && S.deadline && now() >= S.deadline) onTimeout(); },
     buzz(team) {
@@ -1516,6 +1899,11 @@ function createEngine({ now = () => Date.now() } = {}) {
       emit('buzz', { team });
     },
     answer(value, team = null) {
+      if (live() && S.phase === 'lock') { if (team === 0 || team === 1) lockIn(team, value); return; }
+      if (live() && S.phase === 'turn') {
+        if ((team === null || team === S.active) && now() >= S.acceptFrom && QuestionTypes[S.question.type].valid(S.question, value)) turnMove(value);
+        return;
+      }
       if (!live() || (S.phase !== 'answering' && S.phase !== 'steal')) return;
       if (team !== null && team !== S.active) return;
       if (now() < S.acceptFrom) return;
@@ -1539,7 +1927,23 @@ function createEngine({ now = () => Date.now() } = {}) {
     },
     next() { if (live() && S.phase === 'intro') { beginReading(); return; } if (live() && S.phase === 'reveal') { if (willEnd()) finish(); else { if (S.qIndex + 1 >= queue.length) { queue.push(spares.shift()); S.total = queue.length; S.overtime = true; } nextQuestion(); } } },
     willEnd: () => S.phase === 'reveal' && willEnd(),
-    skip() { if (live() && ['reading', 'open', 'answering', 'steal'].includes(S.phase)) reveal('skipped'); },
+    skip() {
+      if (!live() || !['reading', 'open', 'answering', 'steal', 'lock', 'turn'].includes(S.phase)) return;
+      [0, 1].forEach(t => { if (S.doubled[t] && !S.attempts.some(a => a.team === t)) { S.doubled[t] = false; S.doubles[t]++; } });   // an unused double card goes back
+      reveal('skipped');
+    },
+    /* Stake a double card on this question: before the team buzzes, or before it locks in. */
+    canDouble(team) {
+      if (!live() || !S.question || S.doubled[team] || !(S.doubles[team] > 0)) return false;
+      if (S.phase === 'lock') return !S.locks[team];
+      if (S.phase === 'turn') return !S.board.length;   // only before the first guess on the board is shown
+      return S.phase === 'reading' || S.phase === 'open';
+    },
+    double(team) {
+      if (!this.canDouble(team)) return;
+      S.doubles[team]--; S.doubled[team] = true;
+      emit('double', { team });
+    },
     togglePause() {
       if (S.phase === 'idle' || S.phase === 'over') return;
       if (!S.paused) { S.remaining = S.deadline ? Math.max(0, S.deadline - now()) : 0; pausedAt = now(); S.paused = true; }
@@ -1583,6 +1987,15 @@ const TEXT = {
     introBank: 'Buzz first, then answer.', noteRounds: 'Played in {r} rounds.', noteTurns: 'The kinds take turns.',
     srcPoker: 'Memory Poker (a fresh deal every question)', pokerLevel: 'Memory Poker level', pokerTime: 'Memory Poker: seconds to memorise the cards',
     pk1: 'Easy (8 cards)', pk2: 'Normal (12 cards)', pk3: 'Hard (16 cards, as in the original)', kindPoker: 'Memory Poker',
+    srcTraffic: 'Equation Traffic Light (teams take turns guessing a hidden 9-cell equation)', trafficLevel: 'Equation Traffic Light level',
+    tl1: 'Level 1: + −', tl2: 'Level 2: + − × ÷', tl3: 'Level 3: + − × ÷ ^', tl4: 'Level 4: chains like 2+2=4=1+3',
+    trafficTime: 'Equation Traffic Light: seconds per turn', trafficGuesses: 'Equation Traffic Light: steps per equation, shared (last step = 1 pt)',
+    kindTraffic: 'Equation Traffic Light',
+    introTraffic: 'Guess the hidden 9-cell equation. The teams take turns on one board and every clue is public: green = right place, yellow = in the equation but somewhere else, red = not in it. The two teams share the steps: the sooner all green, the more points (the last step earns 1). The other team starts the next equation.',
+    tlTimeout: 'out of time', tlLeft: '{n} more steps after this one', tlStep: 'Step {k} of {n} (shared)', tlStake: 'All green now: {p} pts', tlTypingFor: '{team} to guess', tlYourTurn: 'Your turn', tlWait: 'Wait',
+    tlGreen: 'right place', tlYellow: 'somewhere else', tlRed: 'not in it (or no copies left)',
+    tlRule: 'A guess is any 9 cells; it need not be true. The equation: × ÷ before + −, ^ first; no two symbols side by side.',
+    tlTurn: '{team} to guess · step {k}', tlMax: 'up to {p} pts', tlSolved: 'Solved on step {k}.', tlNobody: 'Nobody got all green in {n} steps.', logSteps: '{n} steps',
     srcCode: 'Secret Code (a fresh deduction puzzle every question)', codeLevel: 'Secret Code level', codeTime: 'Secret Code: seconds to deduce before buzzing',
     sc1: 'Easy (friendly clues + color/shape counts)', sc2: 'Normal (show-style clues, count A–Z yourself)', sc3: 'Hard (differences, products and ranks)', kindCode: 'Secret Code',
     codeBuzz: 'Crack the code, then buzz', scClues: 'Clues', scCode: 'Your 4-card code', scHint: 'Tap 4 cards or type 4 letters (A–Z), then Enter',
@@ -1609,15 +2022,24 @@ const TEXT = {
     srcNone: 'Tick at least one kind of question.', kindBox: 'Box Sum', kindCubes: 'Count the Cubes', kindBank: 'Question bank',
     startNoteMix: '{n} questions: {kinds}.', startNoteMixT: '{kinds}. First to {p} points.',
     boxLevel: 'Box Sum level', boxTime: 'Counting puzzles: seconds to count before buzzing',
-    lvRamp: 'Easy to hard', lv1: 'Easy (3×3)', lv2: 'Normal (4×4)', lv3: 'Hard (4×5, negative numbers)', lv4: 'Expert (5×5, negatives and gaps)',
+    lvRamp: 'Easy to hard', lv1: 'Easy (3×4, about 4–7 answers)', lv2: 'Normal (4×4, about 6–10)', lv3: 'Hard (4×5, negatives, about 8–13)', lv4: 'Expert (5×5, negatives and gaps, about 10–16)', lv5: 'Master (5×6, about 13–20)',
+    boxSizes: 'Matching rectangles: {a} single cells · {b} of 2 cells · {c} of 3 or more cells', nearMore: '{n} too many', nearLess: '{n} too few',
+    answerMode: 'How teams answer', modeBuzz: 'Buzz first, then answer', modeBoth: 'Both teams answer at once (lock in, reveal together)',
+    doubleCards: 'Double cards per team (0 = off)', dblBtn: '×2 Double', dblLeft: '×{n} left', dblOn: '×2 staked', dblUsed: 'used',
+    dblHelp: 'Double card: stake it before you buzz or lock in. Points won on that question are doubled; a wrong answer costs double (in lock-in, the question\'s points). Keys Q (left) and O (right).',
+    lockGo: 'Both teams answer: lock in before time runs out', lockHint: 'Press A or L (or tap a panel) to type for that team', lockIn: 'Lock in', lockType: 'Type', lockedIn: 'Locked in ✓', lockTyping: 'Answering…', lockWaiting: 'Waiting…', peek: 'Peek',
+    lockIntro: 'Both teams answer every question at the same time. Lock in your answer; nobody sees it until both teams are in or time runs out.',
+    oBoth: 'Both correct', oOneLock: '{team} correct  +{p}', oNoneLock: 'Both wrong', rLock: 'lock-in', logLock: 'lock-in', mistake: 'Mistake',
+    sfxLock: 'LOCK!', sfxDouble: '×2!',
     boxRule: 'A blank cell counts as 0. A single cell is a rectangle. Rectangles may overlap.',
     startNoteBox: '{n} Box Sum puzzles, {t} s to count.', startNoteBoxT: 'Box Sum puzzles, first to {p} points.',
     countBuzz: 'Count, then buzz', solution: 'Matching rectangles', target: 'Target',
+    keysHelp2: 'Lock-in questions: A / L picks the team that types, digits then Enter to lock in. Double card: Q / O.',
     bank: 'Questions', bankDemo: 'Demo set: {n} sample questions. Replace them with your own.', bankCustom: '{title}: {n} questions loaded.',
     bankAvail: '{n} questions match the chosen topics.', topicsHelp: 'Topics to include (none selected = all):',
     importTitle: 'Import questions (JSON)', importLoad: 'Load pasted JSON', importFile: 'Choose a .json file', copyTemplate: 'Copy format template', useDemo: 'Back to demo set',
     copied: 'Template copied.', copyFail: 'Copy was blocked, so the template is in the box above. Select it and copy.',
-    importOk: 'Loaded {n} questions.', importSkipped: '{n} skipped:', importNone: 'No valid questions found.', importBadJson: 'This is not valid JSON: {e}',
+    importOk: 'Loaded {n} questions.', importMatch: 'This file also sets up the match (kinds of question, count, scoring). Check below; you can still change anything.', importSkipped: '{n} skipped:', importNone: 'No valid questions found.', importBadJson: 'This is not valid JSON: {e}',
     noQuestions: 'No questions match these topics. Select more topics.',
     startNoteQ: '{n} questions, {t} s to answer.', startNoteT: 'First to {p} points, up to {n} questions.',
     qOf: 'Q {n} / {total}', qN: 'Q {n}', overtime: 'Extra question', modeTarget: 'First to {p}', modeQuestions: '{p} pts each',
@@ -1655,6 +2077,15 @@ const TEXT = {
     introBank: '先搶答，再作答。', noteRounds: '分 {r} 個回合進行。', noteTurns: '各款輪流出題。',
     srcPoker: '記憶撲克（每題重新發牌）', pokerLevel: '記憶撲克難度', pokerTime: '記憶撲克：記牌時限（秒）',
     pk1: '初級（8 張）', pk2: '中級（12 張）', pk3: '高級（16 張，與原版相同）', kindPoker: '記憶撲克',
+    srcTraffic: '等式紅綠燈（兩隊輪流估隱藏的 9 格等式）', trafficLevel: '等式紅綠燈難度',
+    tl1: '第 1 級：+ −', tl2: '第 2 級：+ − × ÷', tl3: '第 3 級：+ − × ÷ ^', tl4: '第 4 級：連等（例如 2+2=4=1+3）',
+    trafficTime: '等式紅綠燈：每次估的時限（秒）', trafficGuesses: '等式紅綠燈：兩隊共用步數（最後一步得 1 分）',
+    kindTraffic: '等式紅綠燈',
+    introTraffic: '估出隱藏的 9 格等式。兩隊輪流估，所有線索公開：綠 = 位置正確，黃 = 有但位置不對，紅 = 沒有。兩隊共用步數，越早全綠分數越高（最後一步得 1 分）。下一條等式由另一隊先估。',
+    tlTimeout: '超時', tlLeft: '之後還有 {n} 步', tlStep: '第 {k} 步（兩隊共 {n} 步）', tlStake: '現在全綠得 {p} 分', tlTypingFor: '輪到{team}估', tlYourTurn: '輪到你', tlWait: '等待',
+    tlGreen: '位置正確', tlYellow: '有，但位置不對', tlRed: '沒有（或已用完）',
+    tlRule: '估的 9 格不用成立。答案等式：先 ^，再 × ÷，後 + −；兩個符號不會相連。',
+    tlTurn: '輪到{team}估 · 第 {k} 步', tlMax: '最高 {p} 分', tlSolved: '第 {k} 步估中。', tlNobody: '{n} 步內無人全綠。', logSteps: '{n} 步',
     srcCode: '秘密代碼（每場自動出新題）', codeLevel: '秘密代碼難度', codeTime: '秘密代碼：搶答前的推理時限（秒）',
     sc1: '初級（較直接線索＋顯示色形張數）', sc2: '中級（節目標準線索，需自行數牌）', sc3: '高級（差、乘積、名次推理）', kindCode: '秘密代碼',
     codeBuzz: '破解代碼後搶答', scClues: '線索', scCode: '代碼欄（4 張卡）', scHint: '點選 4 張卡或直接輸入 4 個字母（A–Z），按 Enter 提交',
@@ -1681,15 +2112,24 @@ const TEXT = {
     srcNone: '請最少選一種題目。', kindBox: '數框題', kindCubes: '數方塊', kindBank: '題庫',
     startNoteMix: '共 {n} 題：{kinds}。', startNoteMixT: '{kinds}。先取 {p} 分者勝。',
     boxLevel: '數框題難度', boxTime: '點算題：搶答前的點算時限（秒）',
-    lvRamp: '由淺入深', lv1: '初級（3×3）', lv2: '中級（4×4）', lv3: '高級（4×5，有負數）', lv4: '專家（5×5，有負數及缺格）',
+    lvRamp: '由淺入深', lv1: '初級（3×4，答案約 4–7）', lv2: '中級（4×4，約 6–10）', lv3: '高級（4×5，有負數，約 8–13）', lv4: '專家（5×5，有負數及缺格，約 10–16）', lv5: '大師（5×6，約 13–20）',
+    boxSizes: '符合的長方形：單格 {a} 個 · 兩格 {b} 個 · 三格或以上 {c} 個', nearMore: '多了 {n} 個', nearLess: '少了 {n} 個',
+    answerMode: '作答方式', modeBuzz: '先搶後答', modeBoth: '兩隊同時作答（各自鎖定，一齊揭曉）',
+    doubleCards: '每隊雙倍卡數目（0 = 不用）', dblBtn: '×2 雙倍卡', dblLeft: '剩 {n} 張', dblOn: '×2 已押注', dblUsed: '已用',
+    dblHelp: '雙倍卡：搶答或鎖定答案之前使用。該題得分 ×2；答錯就要賠雙倍（同時作答題賠該題分數）。鍵盤：左隊 Q、右隊 O。',
+    lockGo: '兩隊同時作答：限時內鎖定答案', lockHint: '按 A 或 L（或點選面板）切換輸入的隊伍', lockIn: '鎖定', lockType: '輸入', lockedIn: '已鎖定 ✓', lockTyping: '作答中…', lockWaiting: '未作答', peek: '偷看',
+    lockIntro: '每一題兩隊同時作答。鎖定答案後，對方看不到，等兩隊都鎖定或時間到才一齊揭曉。',
+    oBoth: '兩隊都答對', oOneLock: '{team}答對 +{p}', oNoneLock: '兩隊都答錯', rLock: '同時作答', logLock: '同時作答', mistake: '錯在',
+    sfxLock: 'ロック！', sfxDouble: '×2！',
     boxRule: '空格當 0。單獨一格也算一個長方形。長方形可以重疊。',
     startNoteBox: '共 {n} 題數框題，點算時限 {t} 秒。', startNoteBoxT: '數框題，先取 {p} 分者勝。',
     countBuzz: '數好就搶答', solution: '符合的長方形', target: '目標',
+    keysHelp2: '同時作答題：按 A／L 選擇輸入的隊伍，輸入數字後按 Enter 鎖定。雙倍卡：Q／O。',
     bank: '題目', bankDemo: '示範題庫：{n} 題樣本題，請換成正式題目。', bankCustom: '{title}：已載入 {n} 題。',
     bankAvail: '符合所選課題的題目有 {n} 題。', topicsHelp: '要包括的課題（不選即全部）：',
     importTitle: '匯入題目（JSON）', importLoad: '載入貼上的 JSON', importFile: '選擇 .json 檔案', copyTemplate: '複製格式範本', useDemo: '改回示範題庫',
     copied: '已複製範本。', copyFail: '未能自動複製，範本已放在上面的方格，請自行選取複製。',
-    importOk: '已載入 {n} 題。', importSkipped: '有 {n} 題被略過：', importNone: '找不到有效的題目。', importBadJson: 'JSON 格式有錯：{e}',
+    importOk: '已載入 {n} 題。', importMatch: '已同時套用題庫內的比賽設定（題目種類、題數、計分等），請在下面檢查，仍可自行修改。', importSkipped: '有 {n} 題被略過：', importNone: '找不到有效的題目。', importBadJson: 'JSON 格式有錯：{e}',
     noQuestions: '沒有題目符合所選課題，請多選一些課題。',
     startNoteQ: '共 {n} 題，作答時限 {t} 秒。', startNoteT: '先取 {p} 分者勝，最多 {n} 題。',
     qOf: '第 {n} / {total} 題', qN: '第 {n} 題', overtime: '加賽題', modeTarget: '先取 {p} 分', modeQuestions: '每題 {p} 分',
@@ -1730,6 +2170,8 @@ const Sound = {
       case 'wrong': this.tone(140, 0.4, 'sawtooth', 0, 0.12); break;
       case 'tick': this.tone(1000, 0.05, 'sine', 0, 0.08); break;
       case 'over': [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.25, 'triangle', i * 0.14)); break;
+      case 'lock': this.tone(team === 0 ? 330 : 440, 0.12, 'square', 0, 0.1); this.tone(team === 0 ? 494 : 659, 0.12, 'square', 0.08, 0.1); break;
+      case 'double': [440, 554, 880].forEach((f, i) => this.tone(f, 0.12, 'sawtooth', i * 0.06, 0.08)); break;
     }
   }
 };
@@ -1745,15 +2187,15 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const engine = createEngine();
 let settings = { ...DEFAULTS };
-const Bank = { raw: DEMO_BANK, title: '', questions: [], isDemo: true };
+const Bank = { raw: DEMO_BANK, title: '', questions: [], isDemo: true, keepOrder: false, rounds: null };
 const ui = { screen: 'setup', entry: '', lastSec: null, revealAt: 0, quitArmed: 0, sol: { idx: 0, pinned: false, at: 0 },
-  picks: [],
+  picks: [], lock: { entry: ['', ''], focus: 0, peek: [0, 0] }, tlE: [],
   cube: { yaw: 0.62, pitch: 0.62, auto: !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches), drag: null, hold: 0, last: 0 } };
 
 const L = key => (TEXT[settings.lang] || TEXT.en)[key] ?? TEXT.en[key] ?? key;
 const T = text => pickLang(text, settings.lang);
 const teamName = t => (settings.teamNames[t] || '').trim() || L(t ? 'teamB' : 'teamA');
-const NUM_FIELDS = ['codeTime', 'pokerTime', 'boxTime', 'questionCount', 'targetScore', 'readDelay', 'buzzTime', 'answerTime', 'stealTime', 'falseStartLock', 'pointsCorrect', 'pointsSteal', 'wrongPenalty'];
+const NUM_FIELDS = ['trafficTime', 'trafficGuesses', 'doubleCards', 'codeTime', 'pokerTime', 'boxTime', 'questionCount', 'targetScore', 'readDelay', 'buzzTime', 'answerTime', 'stealTime', 'falseStartLock', 'pointsCorrect', 'pointsSteal', 'wrongPenalty'];
 const BOOL_FIELDS = ['suddenDeath', 'steal', 'shuffleQuestions', 'shuffleChoices', 'hideChoices', 'sound'];
 
 function show(screen) {
@@ -1765,7 +2207,7 @@ function show(screen) {
 function loadBank(raw, isDemo) {
   const res = normaliseBank(raw);
   if (!res.questions.length) return res;
-  Bank.raw = raw; Bank.questions = res.questions; Bank.title = res.title; Bank.isDemo = isDemo;
+  Bank.raw = raw; Bank.questions = res.questions; Bank.title = res.title; Bank.isDemo = isDemo; Bank.keepOrder = res.keepOrder; Bank.rounds = res.rounds;
   const known = new Set(Bank.questions.map(topicKey));
   settings.topics = settings.topics.filter(t => known.has(t));
   return res;
@@ -1784,9 +2226,11 @@ function settingsToForm() {
   NUM_FIELDS.forEach(k => { $('#' + k).value = settings[k]; });
   BOOL_FIELDS.forEach(k => { $('#' + k).checked = !!settings[k]; });
   $('#winQ').checked = settings.winMode === 'questions'; $('#winT').checked = settings.winMode === 'target';
-  $('#srcBox').checked = !!settings.sources.boxsum; $('#srcCubes').checked = !!settings.sources.cubes; $('#srcPoker').checked = !!settings.sources.poker; $('#srcCode').checked = !!settings.sources.secretcode; $('#srcBank').checked = !!settings.sources.bank;
+  $('#srcBox').checked = !!settings.sources.boxsum; $('#srcCubes').checked = !!settings.sources.cubes; $('#srcPoker').checked = !!settings.sources.poker; $('#srcCode').checked = !!settings.sources.secretcode; $('#srcTraffic').checked = !!settings.sources.traffic; $('#srcBank').checked = !!settings.sources.bank;
+  $('#trafficLevel').value = String(settings.trafficLevel);
   $('#boxLevel').value = String(settings.boxLevel); $('#cubeLevel').value = String(settings.cubeLevel); $('#pokerLevel').value = String(settings.pokerLevel); $('#codeLevel').value = String(settings.codeLevel);
   $('#order').value = settings.order === 'alternate' ? 'alternate' : 'rounds';
+  $('#answerMode').value = settings.answerMode === 'both' ? 'both' : 'buzz';
 }
 function formToSettings() {
   settings.teamNames = [$('#name0').value, $('#name1').value];
@@ -1796,26 +2240,33 @@ function formToSettings() {
   });
   BOOL_FIELDS.forEach(k => { settings[k] = $('#' + k).checked; });
   settings.winMode = $('#winT').checked ? 'target' : 'questions';
-  settings.sources = { boxsum: $('#srcBox').checked, cubes: $('#srcCubes').checked, poker: $('#srcPoker').checked, secretcode: $('#srcCode').checked, bank: $('#srcBank').checked };
+  settings.sources = { boxsum: $('#srcBox').checked, cubes: $('#srcCubes').checked, poker: $('#srcPoker').checked, secretcode: $('#srcCode').checked, traffic: $('#srcTraffic').checked, bank: $('#srcBank').checked };
+  settings.trafficLevel = $('#trafficLevel').value;
   settings.boxLevel = $('#boxLevel').value; settings.cubeLevel = $('#cubeLevel').value; settings.pokerLevel = $('#pokerLevel').value; settings.codeLevel = $('#codeLevel').value; settings.order = $('#order').value;
+  settings.answerMode = $('#answerMode').value === 'both' ? 'both' : 'buzz';
   Store.set('settings', settings);
   renderBankInfo();
 }
-function bankPoolSize() { return settings.topics.length ? Bank.questions.filter(q => settings.topics.includes(topicKey(q))).length : Bank.questions.length; }
+const bankPool = () => Bank.questions.filter(q => !q.backup && (!settings.topics.length || settings.topics.includes(topicKey(q))));
+function bankPoolSize() { return bankPool().length; }
+const bankHasRounds = () => bankPool().some(q => q.bankRound !== null);
 function poolSize() {
   const s = settings.sources;
-  if (s.boxsum || s.cubes || s.poker || s.secretcode) return 200;
+  if (s.boxsum || s.cubes || s.poker || s.secretcode || s.traffic) return 200;
   return s.bank ? bankPoolSize() : 0;
 }
-const KIND_TEXT = { boxsum: 'kindBox', cubes: 'kindCubes', poker: 'kindPoker', secretcode: 'kindCode', bank: 'kindBank' };
-const INTRO_TEXT = { boxsum: 'introBox', cubes: 'introCubes', poker: 'introPoker', secretcode: 'introCode', bank: 'introBank' };
+const KIND_TEXT = { boxsum: 'kindBox', cubes: 'kindCubes', poker: 'kindPoker', secretcode: 'kindCode', traffic: 'kindTraffic', bank: 'kindBank' };
+const INTRO_TEXT = { boxsum: 'introBox', cubes: 'introCubes', poker: 'introPoker', secretcode: 'introCode', traffic: 'introTraffic', bank: 'introBank' };
 /* "20 questions: Box Sum 7, Count the Cubes 7, Memory Poker 6. Played in 3 rounds." */
 function mixNote() {
-  const plan = planKinds(settings, bankPoolSize()), counts = {};
+  const plan = planKinds(settings, bankPoolSize(), bankHasRounds()), counts = {};
   plan.forEach(k => { counts[k] = (counts[k] || 0) + 1; });
   const used = KIND_ORDER.filter(k => counts[k]), zh = settings.lang === 'zh';
   const note = fmt(L('startNoteMix'), { n: plan.length, kinds: used.map(k => L(KIND_TEXT[k]) + ' ' + counts[k]).join(zh ? '、' : ', ') });
-  return used.length < 2 ? note : note + (zh ? '' : ' ') + (usesRounds(settings) ? fmt(L('noteRounds'), { r: used.length }) : L('noteTurns'));
+  const bankRounds = counts.bank && bankHasRounds() ? new Set(bankPool().map(q => q.bankRound)).size : 0;
+  const r = used.length - (bankRounds ? 1 : 0) + bankRounds;
+  if (r < 2) return note;
+  return note + (zh ? '' : ' ') + (usesRounds(settings) || used.length === 1 ? fmt(L('noteRounds'), { r }) : L('noteTurns'));
 }
 function renderBankInfo() {
   const n = Bank.questions.length;
@@ -1824,13 +2275,15 @@ function renderBankInfo() {
   $('#topicBox').hidden = topics.length < 2 || !settings.sources.bank;
   $('#topicChips').innerHTML = topics.map(t => '<button type="button" class="chip" data-topic="' + esc(t) + '" aria-pressed="' + settings.topics.includes(t) + '">' + esc(t) + '</button>').join('');
   $('#useDemo').hidden = Bank.isDemo;
-  const avail = poolSize(), used = settings.winMode === 'target' ? avail : Math.min(avail, settings.questionCount);
-  const so = settings.sources, generated = so.boxsum || so.cubes || so.poker || so.secretcode;
+  const avail = poolSize(), used = settings.winMode === 'target' || bankHasRounds() ? avail : Math.min(avail, settings.questionCount);
+  const so = settings.sources, generated = so.boxsum || so.cubes || so.poker || so.secretcode || so.traffic;
+  $('#trafficLevel').disabled = !so.traffic; $('#trafficTime').disabled = !so.traffic; $('#trafficGuesses').disabled = !so.traffic;
   $('#boxLevel').disabled = !so.boxsum; $('#cubeLevel').disabled = !so.cubes; $('#boxTime').disabled = !(so.boxsum || so.cubes);
   $('#pokerLevel').disabled = !so.poker; $('#pokerTime').disabled = !so.poker;
   $('#codeLevel').disabled = !so.secretcode; $('#codeTime').disabled = !so.secretcode;
   $('#order').disabled = activeKinds(settings).length < 2 || settings.winMode === 'target';
-  const kinds = [so.boxsum && L('kindBox'), so.cubes && L('kindCubes'), so.poker && L('kindPoker'), so.secretcode && L('kindCode'), so.bank && L('kindBank')].filter(Boolean).join(settings.lang === 'zh' ? '、' : ', ');
+  if (settings.winMode !== 'target' && !generated && so.bank && bankHasRounds()) { $('#startNote').textContent = mixNote(); $('#startBtn').disabled = avail === 0; $('#questionCount').disabled = true; $('#targetScore').disabled = settings.winMode !== 'target'; return; }
+  const kinds = [so.boxsum && L('kindBox'), so.cubes && L('kindCubes'), so.poker && L('kindPoker'), so.secretcode && L('kindCode'), so.traffic && L('kindTraffic'), so.bank && L('kindBank')].filter(Boolean).join(settings.lang === 'zh' ? '、' : ', ');
   $('#startNote').textContent = !kinds ? L('srcNone') : avail === 0 ? L('noQuestions')
     : generated ? (settings.winMode === 'target' ? fmt(L('startNoteMixT'), { kinds, p: settings.targetScore }) : mixNote())
     : settings.winMode === 'target' ? fmt(L('startNoteT'), { p: settings.targetScore, n: used })
@@ -1847,9 +2300,28 @@ function importJson(text) {
   const res = loadBank(raw, false);
   if (!res.questions.length) { msg.className = 'msg bad'; msg.textContent = [L('importNone'), ...res.errors].join('\n'); return; }
   Store.set('bank', raw);
+  const applied = (raw && !Array.isArray(raw) && raw.match && typeof raw.match === 'object') ? applyMatch(raw.match) : 0;
   msg.className = res.errors.length ? 'msg bad' : 'msg good';
-  msg.textContent = [fmt(L('importOk'), { n: res.questions.length })].concat(res.errors.length ? [fmt(L('importSkipped'), { n: res.errors.length }), ...res.errors] : []).join('\n');
+  msg.textContent = [fmt(L('importOk'), { n: res.questions.length })].concat(applied ? [L('importMatch')] : [], res.errors.length ? [fmt(L('importSkipped'), { n: res.errors.length }), ...res.errors] : []).join('\n');
   renderBankInfo();
+}
+/* A bank can carry the match it was written for ("match": {...}): which kinds of question, how many, scoring, answer mode.
+   It is applied once, when the file is imported; the teacher can still change anything afterwards.
+   Values go through the form, so numbers are kept inside each field's limits. Returns how many settings were applied. */
+function applyMatch(m) {
+  let n = 0;
+  if (m.sources) {
+    const list = Array.isArray(m.sources) ? m.sources : Object.keys(m.sources).filter(k => m.sources[k]);
+    settings.sources = Object.fromEntries(KIND_ORDER.map(k => [k, list.includes(k)])); n++;
+  }
+  NUM_FIELDS.forEach(k => { if (Number.isFinite(Number(m[k])) && m[k] !== '' && m[k] !== null) { settings[k] = Number(m[k]); n++; } });
+  BOOL_FIELDS.forEach(k => { if (typeof m[k] === 'boolean') { settings[k] = m[k]; n++; } });
+  const pick = (k, ok) => { if (m[k] !== undefined && ok.includes(String(m[k]))) { settings[k] = String(m[k]); n++; } };
+  pick('winMode', ['questions', 'target']); pick('order', ['rounds', 'alternate']); pick('answerMode', ['buzz', 'both']);
+  pick('boxLevel', ['ramp', '1', '2', '3', '4', '5']); pick('cubeLevel', ['ramp', '1', '2', '3', '4']); pick('pokerLevel', ['ramp', '1', '2', '3']); pick('codeLevel', ['ramp', '1', '2', '3']); pick('trafficLevel', ['ramp', '1', '2', '3', '4']);
+  if (Array.isArray(m.teamNames)) { settings.teamNames = [0, 1].map(i => String(m.teamNames[i] ?? '')); n++; }
+  if (n) { settingsToForm(); formToSettings(); }
+  return n;
 }
 const TEMPLATE = {
   title: 'My question set',
@@ -1860,16 +2332,18 @@ const TEMPLATE = {
     { id: 'ex4', type: 'boxsum', target: 5, grid: [[5, null, null], [null, 2, 3]], buzzTime: 60 },
     { id: 'ex5', type: 'cubes', heights: [[3, 2, 1], [2, 1, 0], [1, 0, 0]], buzzTime: 45 },
     { id: 'ex6', type: 'poker', cards: ['AS', '7D', 'KH', '2C', '9S', '4H', 'JD', '6C'], community: ['AD', 'KC', '5S'], readTime: 20, buzzTime: 30, time: 15 },
-    { id: 'ex7', type: 'secretcode', deck: SC_FALLBACK.deck, clues: SC_FALLBACK.clues, showCounts: true, buzzTime: 90 }
+    { id: 'ex7', type: 'secretcode', deck: SC_FALLBACK.deck, clues: SC_FALLBACK.clues, showCounts: true, buzzTime: 90 },
+    { id: 'ex8', type: 'num', topic: 'Number', prompt: '$12 + 6 \\times 12 - 10 \\div 2 = \\ ?$', answer: 79, mode: 'both', points: 20, buzzTime: 90,
+      traps: { 103: { en: 'Worked left to right instead of × ÷ first', zh: '由左至右計，未有先乘除' } } }
   ]
 };
 
 function startMatch() {
   formToSettings();
-  const picked = pickQuestions(Bank.questions, settings);
+  const picked = pickQuestions(Bank.questions, settings, Math.random, { keepOrder: Bank.keepOrder, rounds: Bank.rounds });
   if (!picked.main.length) return;
   Sound.on = settings.sound; Sound.init();
-  ui.entry = ''; ui.quitArmed = 0;
+  ui.entry = ''; ui.quitArmed = 0; ui.lock = { entry: ['', ''], focus: 0, peek: [0, 0] }; ui.tlE = [];
   FX.clear();
   show('game');
   engine.start({ ...settings, ...FIXED }, picked);
@@ -1882,6 +2356,8 @@ function statusOf(S) {
     case 'countdown': return { text: L('getReady'), tone: 'neutral' };
     case 'intro': return { text: fmt(L('roundOf'), { n: S.question.round.n, of: S.question.round.of }), tone: 'neutral' };
     case 'reading': return { text: S.question.type === 'poker' ? L('memorise') : L('readQ'), tone: 'neutral' };
+    case 'lock': return { text: L('lockGo'), tone: 'hi' };
+    case 'turn': return { text: fmt(L('tlTurn'), { team: teamName(S.active), k: engine.step() }), tone: 'hi' };
     case 'open': return { text: S.question.type === 'poker' ? L('pickBuzz') : S.question.type === 'secretcode' ? L('codeBuzz') : (S.question.type === 'boxsum' || S.question.type === 'cubes') ? L('countBuzz') : L('buzzNow'), tone: 'hi' };
     case 'answering': return { text: fmt(L(S.question.type === 'poker' ? 'pickFirst' : 'answering'), { team: teamName(S.active) }), tone: 't' + S.active };
     case 'steal': return { text: fmt(L(S.question.type === 'poker' ? 'pickSecond' : 'stealing'), { team: teamName(S.active) }), tone: 't' + S.active };
@@ -1892,14 +2368,47 @@ function statusOf(S) {
       if (r.outcome === 'duel') return { text: fmt(L('oDuel'), { team: teamName(r.team), p: r.delta[r.team] }), tone: 'good' };
       if (r.outcome === 'tie') return { text: L('oTie'), tone: 'neutral' };
       if (r.outcome === 'skipped') return { text: L('oSkipped'), tone: 'neutral' };
+      if (r.outcome === 'lock') {
+        if (r.ok[0] && r.ok[1]) return { text: L('oBoth') + '  +' + r.delta[0] + ' / +' + r.delta[1], tone: 'good' };
+        if (r.team !== null) return { text: fmt(L('oOneLock'), { team: teamName(r.team), p: r.delta[r.team] }), tone: 'good' };
+        return { text: L('oNoneLock'), tone: 'bad' };
+      }
       return { text: S.attempts.length ? L('oNone') : L('oNobuzz'), tone: S.attempts.length ? 'bad' : 'neutral' };
     }
   }
   return { text: '', tone: 'neutral' };
 }
 const canAnswer = S => !S.paused && (S.phase === 'answering' || S.phase === 'steal');
+const canLock = S => !S.paused && S.phase === 'lock';
+const isLockQ = q => (q.mode || settings.answerMode) === 'both' && lockable(q);
+/* Lock-in: one panel per team. Typed digits show as dots (a team can peek at its own entry for a moment);
+   a locked panel shows only that it is locked, never the answer, until the reveal. */
+function lockZone(S) {
+  const q = S.question, choice = inputOf(q) === 'choice';
+  const list = choice ? '<div class="choices lockchoices">' + q.choices.map((c, i) => '<div class="choice"><span class="lab">' + LABELS[i] + '</span><span class="txt">' + renderText(T(c.text)) + '</span></div>').join('') + '</div>' : '';
+  return list + '<p class="lockhint">' + esc(L('lockHint')) + '</p><div class="lockrow">' + [0, 1].map(t => {
+    const lk = S.locks[t], live = canLock(S) && !lk, focus = live && ui.lock.focus === t;
+    let body;
+    if (lk) body = '<div class="lockstamp">' + esc(L('lockedIn')) + '</div>';
+    else if (choice) body = '<div class="lockkeys letters">' + q.choices.map((c, i) => '<button type="button" data-lc="' + i + '" data-team="' + t + '"' + (live ? '' : ' disabled') + '>' + LABELS[i] + '</button>').join('') + '</div>';
+    else {
+      const keys = ['7', '8', '9', 'back', '4', '5', '6', '-', '1', '2', '3', '/', '0', '.'], face = { back: '⌫', '-': '−', '/': '∕' };
+      body = '<div class="lockentry" id="lockentry' + t + '">' + lockEntryHtml(t) + '</div><div class="lockkeys">'
+        + keys.map(k => '<button type="button" data-lk="' + k + '" data-team="' + t + '"' + (live ? '' : ' disabled') + '>' + (face[k] || k) + '</button>').join('')
+        + '<button type="button" class="go" data-lsub="' + t + '"' + (live ? '' : ' disabled') + '>' + esc(L('lockIn')) + '</button></div>';
+    }
+    return '<div class="lockpanel t' + t + (focus ? ' is-focus' : '') + (lk ? ' is-locked' : '') + '" data-lpanel="' + t + '"><div class="lockhead"><b>' + esc(teamName(t)) + '</b>'
+      + (S.doubled[t] ? '<span class="x2">×2</span>' : '') + '<span>' + esc(L(lk ? 'lockedIn' : ui.lock.entry[t] ? 'lockTyping' : 'lockWaiting')) + '</span>'
+      + (!choice && !lk ? '<button type="button" class="peek" data-peek="' + t + '"' + (live ? '' : ' disabled') + '>' + esc(L('peek')) + '</button>' : '') + '</div>' + body + '</div>';
+  }).join('') + '</div>';
+}
+function lockEntryHtml(t) {
+  const e = ui.lock.entry[t], show = Date.now() - ui.lock.peek[t] < 1500;
+  return e ? '<span>' + esc(show ? e.replace(/-/g, '−') : '●'.repeat(e.length)) + '</span>' : '<span class="hint">—</span>';
+}
 function answerZone(S) {
   const q = S.question, liveNow = canAnswer(S), shown = S.phase === 'reveal';
+  if (S.phase === 'lock' || (S.phase === 'reading' && isLockQ(q))) return lockZone(S);
   if (inputOf(q) === 'choice') {
     if (settings.hideChoices && (S.phase === 'reading' || S.phase === 'open')) return '<div class="placeholder">' + esc(L('choicesHidden')) + '</div>';
     return '<div class="choices' + (liveNow ? ' is-live' : '') + '">' + q.choices.map((c, i) => {
@@ -1926,9 +2435,49 @@ function cellHtml(text) {
   const parts = body.split('/');
   return (neg ? '−' : '') + (parts.length === 2 ? '<span class="math"><span class="frac"><span class="n">' + esc(parts[0]) + '</span><span class="d">' + esc(parts[1]) + '</span></span></span>' : esc(body));
 }
+/* ---- Equation Traffic Light: one public board. The team on turn types into the next row (everyone can see it);
+   the keypad and the keyboard type for that team only. ---- */
+const canTurn = S => !S.paused && S.phase === 'turn';
+function tlTile(c, mark, extra = '', style = '') { return '<span class="tlt' + (mark ? ' m' + mark : '') + extra + '"' + (style ? ' style="' + style + '"' : '') + '>' + esc(c || '') + '</span>'; }
+function tlBoardHtml(S, ev) {
+  const q = S.question, max = engine.maxSteps(), solved = S.attempts.some(a => a.ok), out = [];
+  const row = (team, n, inner, cls = '') => '<div class="tlrow' + cls + '"><span class="tln">' + n + '</span><span class="dot t' + team + '"></span>' + inner + '</div>';
+  if (S.phase === 'reveal' && !solved) out.push(row('', '✓', q.cells.map(c => tlTile(c, 'g')).join(''), ' ans'));
+  S.board.forEach((m, i) => {
+    const fresh = i === S.board.length - 1 && (ev === 'turn' || ev === 'reveal');
+    out.push(row(m.team, m.step, m.timeout ? '<span class="tltime">' + esc(L('tlTimeout')) + '</span>'
+      : m.cells.map((c, j) => tlTile(c, m.marks[j], fresh ? ' fx-tl' : '', fresh ? 'animation-delay:' + j * 60 + 'ms' : '')).join('')));
+  });
+  if (S.phase === 'turn') {
+    const e = ui.tlE, k = S.board.length + 1;
+    out.push(row(S.active, k, Array.from({ length: TL_LEN }, (_, j) => tlTile(e[j], null, j === e.length ? ' cur' : '')).join(''), ' tlin is-focus t' + S.active));
+    if (k < max) out.push('<div class="tlleft">' + esc(fmt(L('tlLeft'), { n: max - k })) + '</div>');
+  }
+  return '<div class="tlboard">' + out.join('') + '</div>';
+}
+/* What the board has shown about each symbol: green beats yellow beats red. */
+function tlKnown(S) {
+  const best = {}, rank = { g: 3, y: 2, r: 1 };
+  S.board.forEach(m => { if (m.cells) m.cells.forEach((c, j) => { if (!best[c] || rank[m.marks[j]] > rank[best[c]]) best[c] = m.marks[j]; }); });
+  return best;
+}
+function tlSideHtml(S) {
+  const q = S.question, live = canTurn(S), known = tlKnown(S), stake = engine.stake();
+  const keys = ['7', '8', '9', '4', '5', '6', '1', '2', '3', '0'].concat(q.ops, ['=']);
+  const key = k => '<button type="button" class="' + (known[k] ? 'm' + known[k] : '') + (tlIsDigit(k) ? '' : ' op') + '" data-tl="' + esc(k) + '"' + (live ? '' : ' disabled') + '>' + esc(k) + '</button>';
+  return '<div class="side tlside">'
+    + (stake !== null ? '<div class="tlstake"><span>' + esc(fmt(L('tlStep'), { k: engine.step(), n: engine.maxSteps() })) + '</span><b>' + esc(fmt(L('tlStake'), { p: stake })) + '</b></div>' : '')
+    + (S.phase === 'turn' ? '<p class="tlfor t' + S.active + '">' + esc(fmt(L('tlTypingFor'), { team: teamName(S.active) })) + '</p>' : '')
+    + '<div class="tlkeys">' + keys.map(key).join('')
+    + '<button type="button" class="wide" data-tl="back"' + (live ? '' : ' disabled') + '>⌫</button>'
+    + '<button type="button" class="go wide" id="tlSubmit"' + (live && ui.tlE.length === TL_LEN ? '' : ' disabled') + '>' + esc(L('submit')) + '</button></div>'
+    + '<p class="boxrule tllegend"><span class="lg mg"></span>' + esc(L('tlGreen')) + ' <span class="lg my"></span>' + esc(L('tlYellow')) + ' <span class="lg mr"></span>' + esc(L('tlRed')) + '</p>'
+    + '<p class="boxrule">' + esc(L('tlRule')) + '</p></div>';
+}
 function introHtml(S) {
   const r = S.question.round;
-  return '<article class="qcard roundcard fx-pop"><span class="rno">' + esc(fmt(L('roundQs'), { n: r.count })) + '</span><h2>' + esc(L(KIND_TEXT[r.kind])) + '</h2><p>' + esc(L(INTRO_TEXT[r.kind])) + '</p></article>'
+  const title = r.title ? T(r.title) : L(KIND_TEXT[r.kind]), intro = r.intro ? T(r.intro) : r.lock ? L('lockIntro') : L(INTRO_TEXT[r.kind]);
+  return '<article class="qcard roundcard fx-pop"><span class="rno">' + esc(fmt(L('roundQs'), { n: r.count })) + '</span><h2>' + esc(title) + '</h2><p>' + esc(intro) + '</p></article>'
     + '<div class="hostrow"><button type="button" class="btn primary" id="nextBtn">' + esc(L('startRound')) + ' <kbd>Space</kbd></button></div>';
 }
 /* ---- Memory Poker ---- */
@@ -2127,19 +2676,37 @@ function paintSolution() {
   });
   $$('[data-sol]').forEach(el => el.setAttribute('aria-pressed', String(Number(el.dataset.sol) === ui.sol.idx)));
 }
+/* Make the cause of a lost point visible: the mistake a trap answer comes from, or how far a count was off. */
+function whyWrong(q, value) {
+  const note = trapNote(q, value);
+  if (note) return L('mistake') + (settings.lang === 'zh' ? '：' : ': ') + T(note);
+  if ((q.type === 'boxsum' || q.type === 'cubes') && Number.isFinite(parseNum(value))) {
+    const d = parseNum(value) - parseNum(q.answer);
+    if (d) return fmt(L(d > 0 ? 'nearMore' : 'nearLess'), { n: Math.abs(d) });
+  }
+  return '';
+}
 function revealBox(S) {
-  const q = S.question, def = QuestionTypes[q.type], a = def.answerLabel(q);
-  const tries = S.attempts.filter(t => !t.ok).map(t => {
+  const q = S.question, def = QuestionTypes[q.type], a = def.answerLabel(q), lock = S.result && S.result.outcome === 'lock';
+  const tries = q.type === 'traffic' ? [] : S.attempts.filter(t => lock || !t.ok).map(t => {
     const team = esc(teamName(t.team));
     if (t.timeout) return fmt(L('triedTimeout'), { team });
     if (t.passed) return fmt(L('triedPass'), { team });
-    const v = def.valueLabel(q, t.value);
-    return fmt(L('triedWrong'), { team, v: v ? (v.label || esc(T(v.text))) : '?' }) + ' ✗';
+    const v = def.valueLabel(q, t.value), why = t.ok ? '' : whyWrong(q, t.value);
+    return fmt(L('triedWrong'), { team, v: v ? (v.label || esc(T(v.text))) : '?' }) + (t.ok ? ' ✓' : ' ✗') + (why ? ' <span class="why">' + esc(why) + '</span>' : '');
   });
-  return '<div class="reveal"><div class="ans"><b>' + esc(L('answer')) + '</b>' + (a.label ? a.label + ' ' : '') + renderText(T(a.text))
+  let sizes = '';
+  if (q.type === 'boxsum' && q.rects.length) {
+    const n = [0, 0, 0];
+    q.rects.forEach(([r1, c1, r2, c2]) => { const cells = (r2 - r1 + 1) * (c2 - c1 + 1); n[Math.min(cells, 3) - 1]++; });
+    sizes = '<div class="tries">' + esc(fmt(L('boxSizes'), { a: n[0], b: n[1], c: n[2] })) + '</div>';
+  }
+  return '<div class="reveal"><div class="ans"><b>' + esc(L('answer')) + '</b>' + (a.label ? a.label + ' ' : '') + renderText(T(a.text))
     + (q.unit ? ' ' + renderText(T(q.unit)) : '') + '</div>'
     + (q.type === 'poker' ? '<div class="tries">' + esc(fmt(L('ways'), { n: q.best.pairs.length })) + '</div>' : '')
     + (q.type === 'boxsum' && q.rects.length ? '<div class="solchips"><span>' + esc(L('solution')) + '</span>' + q.rects.map((r, i) => '<button type="button" class="chip" data-sol="' + i + '" aria-pressed="false">' + (i + 1) + '</button>').join('') + '</div>' : '')
+    + sizes
+    + (q.type === 'traffic' ? '<div class="tries">' + esc(S.attempts.some(a => a.ok) ? fmt(L('tlSolved'), { k: S.board.length }) : fmt(L('tlNobody'), { n: S.board.length })) + '</div>' : '')
     + (q.explain ? '<div class="math-note">' + renderText(T(q.explain)) + '</div>' : '')
     + (tries.length ? '<div class="tries">' + tries.join(' · ') + '</div>' : '') + '</div>';
 }
@@ -2147,7 +2714,7 @@ function renderGame(S, ev) {
   const q = S.question;
   $('#qcount').textContent = !q ? '' : S.overtime ? L('overtime')
     : settings.winMode === 'questions' ? fmt(L('qOf'), { n: S.qIndex + 1, total: S.total }) : fmt(L('qN'), { n: S.qIndex + 1 });
-  $('#modeTag').textContent = (q && q.round) ? fmt(L('roundTag'), { n: q.round.n, kind: L(KIND_TEXT[q.round.kind]) }) : settings.winMode === 'target' ? fmt(L('modeTarget'), { p: settings.targetScore }) : fmt(L('modeQuestions'), { p: settings.pointsCorrect });
+  $('#modeTag').textContent = (q && q.round) ? fmt(L('roundTag'), { n: q.round.n, kind: q.round.title ? T(q.round.title) : L(KIND_TEXT[q.round.kind]) }) : settings.winMode === 'target' ? fmt(L('modeTarget'), { p: settings.targetScore }) : fmt(L('modeQuestions'), { p: settings.pointsCorrect });
   $('#pauseBtn').textContent = S.paused ? L('resume') : L('pause');
   $('#soundBtn').textContent = Sound.on ? L('soundOn') : L('soundOff');
   $('#quitBtn').textContent = ui.quitArmed ? L('quitSure') : L('quit');
@@ -2157,21 +2724,30 @@ function renderGame(S, ev) {
     const holding = (S.phase === 'answering' || S.phase === 'steal') && S.active === t;
     card.querySelector('.tname').textContent = teamName(t);
     card.querySelector('.tscore').textContent = S.scores[t];
-    card.classList.toggle('is-active', holding || (S.phase === 'reveal' && S.result.team === t));
-    card.classList.toggle('is-out', S.phase !== 'reveal' && !(q && QuestionTypes[q.type].duel) && S.attempts.some(a => a.team === t && !a.ok));
+    card.classList.toggle('is-active', holding || (S.phase === 'reveal' && (S.result.team === t || (S.result.outcome === 'lock' && S.result.ok[t]))));
+    card.classList.toggle('is-out', S.phase !== 'reveal' && !(q && (QuestionTypes[q.type].duel || QuestionTypes[q.type].turns)) && S.attempts.some(a => a.team === t && !a.ok));
     const d = S.phase === 'reveal' ? S.result.delta[t] : 0, chip = card.querySelector('.tdelta');
     chip.textContent = d > 0 ? '+' + d : d < 0 ? '−' + Math.abs(d) : '';
     chip.className = 'tdelta' + (d > 0 ? ' plus' : d < 0 ? ' minus' : '');
     const prog = card.querySelector('.tprog');
     prog.hidden = settings.winMode !== 'target';
     prog.firstElementChild.style.width = clamp(S.scores[t] / settings.targetScore * 100, 0, 100) + '%';
-    buzz.classList.toggle('is-live', S.phase === 'open' && !S.paused);
-    buzz.classList.toggle('is-holding', holding);
-    buzz.querySelector('.blabel').textContent = holding ? L('answeringShort') : L('buzz');
+    const lockQ = S.phase === 'lock', lk = lockQ && S.locks[t], turnQ = S.phase === 'turn', myTurn = turnQ && S.active === t;
+    buzz.classList.toggle('is-live', (S.phase === 'open' || (lockQ && !lk)) && !S.paused);
+    buzz.classList.toggle('is-holding', holding || myTurn || (lockQ && !lk && ui.lock.focus === t));
+    buzz.querySelector('.blabel').textContent = holding ? L('answeringShort') : lockQ ? L(lk ? 'lockedIn' : 'lockType') : turnQ ? L(myTurn ? 'tlYourTurn' : 'tlWait') : L('buzz');
+    if (turnQ) card.classList.toggle('is-active', myTurn);
+    card.classList.toggle('is-locked', !!lk);
+    const dbl = card.querySelector('.dbl'), left = S.doubles ? S.doubles[t] : 0, on = S.doubled && S.doubled[t];
+    dbl.hidden = !(settings.doubleCards > 0) || S.phase === 'over';
+    dbl.disabled = !engine.canDouble(t);
+    dbl.classList.toggle('is-on', !!on);
+    dbl.querySelector('b').textContent = on ? L('dblOn') : L('dblBtn');
+    dbl.querySelector('small').textContent = left > 0 ? fmt(L('dblLeft'), { n: left }) : on ? '' : L('dblUsed');
   }
 
   const arena = $('.arena');
-  if (arena) arena.classList.toggle('wide-stage', !!(q && q.type === 'secretcode' && S.phase !== 'intro' && S.phase !== 'countdown'));
+  if (arena) arena.classList.toggle('wide-stage', !!(q && (q.type === 'secretcode' || q.type === 'traffic') && S.phase !== 'intro' && S.phase !== 'countdown'));
 
   const st = statusOf(S);
   const enter = (ev === 'buzz' || ev === 'steal') ? ' fx-cutin-' + S.active : (ev === 'open' || ev === 'reveal' || ev === 'question' || ev === 'round') ? ' fx-pop' : '';
@@ -2180,13 +2756,17 @@ function renderGame(S, ev) {
   else if (S.phase === 'intro') h += introHtml(S);
   else if (q) {
     if (S.phase !== 'reveal') h += '<div class="timer" data-tone="' + st.tone + '"><div class="track"><i id="timerfill"></i></div><b id="timersec"></b></div>';
-    const box = q.type === 'boxsum', cube = q.type === 'cubes', poker = q.type === 'poker', secret = q.type === 'secretcode', puzzle = box || cube || poker || secret;
+    const box = q.type === 'boxsum', cube = q.type === 'cubes', poker = q.type === 'poker', secret = q.type === 'secretcode', traffic = q.type === 'traffic', puzzle = box || cube || poker || secret;
     const card = secret
       ? '<article class="qcard box secret"><div class="qmeta"><span class="sc-qtitle">' + renderText(T(q.prompt)) + '</span><span>' + esc(fmt(L('pts'), { p: q.points ?? settings.pointsCorrect })) + '</span></div>' + secretBoardHtml(S) + '</article>'
       : '<article class="qcard' + (puzzle ? ' box' : '') + (poker ? ' poker' : '') + '"><div class="qmeta"><span>' + (q.topic ? '<span class="tag">' + esc(T(q.topic)) + '</span>' : '') + '</span><span>'
         + esc(fmt(L('pts'), { p: q.points ?? settings.pointsCorrect })) + '</span></div><div class="prompt">' + renderText(T(q.prompt)) + '</div>' + (box ? boxGridHtml(q) : cube ? cubeHtml() : poker ? pokerGridHtml(S, ev) : '') + '</article>';
-    h += poker ? '<div class="split">' + card + pokerSideHtml(S, ev) + '</div>'
+    const tlCard = traffic ? '<article class="qcard box tl"><div class="qmeta"><span><span class="tag">' + esc(L('kindTraffic')) + '</span></span><span>' + esc(fmt(L('tlMax'), { p: tlStake(1, engine.maxSteps()) })) + '</span></div>'
+      + (S.board.length ? '' : '<div class="prompt">' + renderText(T(q.prompt)) + '</div>') + tlBoardHtml(S, ev) + '</article>' : '';
+    h += traffic ? (S.phase === 'reveal' ? tlCard : '<div class="split tl-split">' + tlCard + tlSideHtml(S) + '</div>')
+      : poker ? '<div class="split">' + card + pokerSideHtml(S, ev) + '</div>'
       : secret ? '<div class="split secret-split"><div class="sc-main">' + card + ((q.showCounts || S.phase === 'reveal') ? secretCountsHtml(q) : '') + '</div>' + secretSideHtml(S) + '</div>'
+      : (puzzle && S.phase !== 'reveal' && isLockQ(q)) ? '<div class="split">' + card + '<div class="side lockside">' + answerZone(S) + '<p class="boxrule">' + esc(L(box ? 'boxRule' : 'cubeRule')) + '</p></div></div>'
       : (puzzle && S.phase !== 'reveal') ? '<div class="split">' + card + '<div class="side">' + answerZone(S) + '<p class="boxrule">' + esc(L(box ? 'boxRule' : 'cubeRule')) + '</p></div></div>'
       : (cube && S.phase === 'reveal') ? '<div class="split">' + card + '<div class="side">' + cubeTopView(q) + revealBox(S) + '</div></div>'
       : card + answerZone(S);
@@ -2225,14 +2805,14 @@ function renderOver(S) {
   $('#fin0n').textContent = teamName(0); $('#fin1n').textContent = teamName(1);
   $('#fin0s').textContent = S.scores[0]; $('#fin1s').textContent = S.scores[1];
   $$('.fin').forEach((el, t) => el.classList.toggle('win', S.winner === t));
-  const word = { correct: L('rCorrect'), steal: L('rSteal'), none: L('rNone'), skipped: L('rSkipped'), duel: L('rDuel'), tie: L('rTie') };
+  const word = { correct: L('rCorrect'), steal: L('rSteal'), none: L('rNone'), skipped: L('rSkipped'), duel: L('rDuel'), tie: L('rTie'), lock: L('rLock') };
   const dot = t => '<span class="dot t' + t + '"></span>' + esc(teamName(t));
   $('#logTable').innerHTML = '<thead><tr><th>#</th><th>' + esc(L('logQ')) + '</th><th>' + esc(L('logBuzz')) + '</th><th>' + esc(L('logResult')) + '</th><th>'
     + esc(teamName(0)) + '</th><th>' + esc(teamName(1)) + '</th></tr></thead><tbody>'
     + S.log.map(r => '<tr><td class="num">' + r.n + '</td><td>' + renderText(T(r.prompt)) + '</td><td class="num">'
-      + (r.firstBuzz === null ? esc(L('logNoBuzz')) : dot(r.firstBuzz) + ' · ' + (r.buzzMs / 1000).toFixed(2) + ' s') + '</td><td>'
-      + (r.team === null ? '' : dot(r.team) + ' ') + esc(word[r.outcome]) + '</td>'
-      + [0, 1].map(t => '<td class="num">' + (r.delta[t] > 0 ? '+' + r.delta[t] : r.delta[t] < 0 ? '−' + Math.abs(r.delta[t]) : '0') + '</td>').join('') + '</tr>').join('')
+      + (r.steps !== null && r.steps !== undefined ? esc(fmt(L('logSteps'), { n: r.steps })) : r.outcome === 'lock' ? esc(L('logLock')) : r.firstBuzz === null ? esc(L('logNoBuzz')) : dot(r.firstBuzz) + ' · ' + (r.buzzMs / 1000).toFixed(2) + ' s') + '</td><td>'
+      + (r.outcome === 'lock' ? [0, 1].filter(t => r.ok[t]).map(t => dot(t) + ' ').join('') : r.team === null ? '' : dot(r.team) + ' ') + esc(word[r.outcome]) + '</td>'
+      + [0, 1].map(t => '<td class="num">' + (r.delta[t] > 0 ? '+' + r.delta[t] : r.delta[t] < 0 ? '−' + Math.abs(r.delta[t]) : '0') + (r.doubled && r.doubled[t] ? ' <small>×2</small>' : '') + '</td>').join('') + '</tr>').join('')
     + '</tbody>';
 }
 
@@ -2303,6 +2883,8 @@ function playFx(S, ev, data) {
       });
       break;
     case 'buzz': { const [x, y] = FX.centre(buzzEl(data.team)); FX.sfx(L('sfxBuzz'), x, y - 120, data.team ? 'var(--b)' : 'var(--a-ink)'); FX.shake(9); break; }
+    case 'lock': { const [x, y] = FX.centre(buzzEl(data.team)); FX.sfx(L('sfxLock'), x, y - 120, data.team ? 'var(--b)' : 'var(--a-ink)'); FX.shake(4); break; }
+    case 'double': { const el = card(data.team).querySelector('.dbl'), [x, y] = FX.centre(el); FX.sfx(L('sfxDouble'), x, y - 90, 'var(--hi)'); FX.burst(x, y, 24); FX.play(el, [{ scale: 1 }, { scale: 1.25 }, { scale: 1 }], { duration: 400 }); break; }
     case 'falseStart':
     case 'locked': FX.play(buzzEl(data.team), [{ rotate: '0deg' }, { rotate: '-9deg' }, { rotate: '8deg' }, { rotate: '-5deg' }, { rotate: '0deg' }], { duration: 350 }); break;
     case 'correct': {
@@ -2313,6 +2895,7 @@ function playFx(S, ev, data) {
     }
     case 'wrong':
     case 'timeout': {
+      if (data.quiet) { FX.play(card(data.team), [{ opacity: 1 }, { opacity: 0.4 }, { opacity: 1 }], { duration: 500 }); break; }
       const g = $('#game'), [x, y] = FX.centre(card(data.team));
       g.classList.add('fx-dim'); setTimeout(() => g.classList.remove('fx-dim'), 550);
       FX.sfx(L('sfxWrong'), x, y - 150, 'var(--ink-soft)'); FX.shake(4);
@@ -2323,10 +2906,13 @@ function playFx(S, ev, data) {
 
 engine.on((S, ev, data) => {
   if (ev === 'buzz' || ev === 'steal' || ev === 'question') { ui.entry = ''; ui.picks = []; }
+  if (ev === 'question') ui.lock = { entry: ['', ''], focus: 0, peek: [0, 0] };
+  if (ev === 'question' || ev === 'turn' || ev === 'open') ui.tlE = [];
+  if (ev === 'lock' && !S.locks[1 - data.team]) ui.lock.focus = 1 - data.team;   // the keypad moves on to the team still typing
   if (ev === 'question') { ui.cube.yaw = 0.62; ui.cube.pitch = 0.62; ui.cube.hold = 0; }
   if (ev === 'round') ui.revealAt = Date.now();
   if (ev === 'reveal') { ui.revealAt = Date.now(); ui.sol = { idx: 0, pinned: false, at: Date.now() }; }
-  const sounds = { open: 'open', buzz: 'buzz', falseStart: 'early', locked: 'early', correct: 'correct', wrong: 'wrong', timeout: 'wrong', nobuzz: 'wrong', over: 'over' };
+  const sounds = { lock: 'lock', double: 'double', open: 'open', buzz: 'buzz', falseStart: 'early', locked: 'early', correct: 'correct', wrong: 'wrong', timeout: 'wrong', nobuzz: 'wrong', over: 'over' };
   if (sounds[ev]) Sound.play(sounds[ev], data && data.team);
   if (ev === 'over') { renderOver(S); show('over'); FX.rain(6000); FX.burst(innerWidth / 2, innerHeight * 0.3, 70); return; }
   renderGame(S, ev);
@@ -2342,7 +2928,41 @@ const Controller = {
   intent(i) {
     const S = engine.state();
     switch (i.type) {
-      case 'buzz': engine.buzz(i.team); break;
+      case 'buzz':
+        if (S.phase === 'turn' || (S.phase === 'reading' && S.question && QuestionTypes[S.question.type].turns)) break;   // turns, not buzzing
+        if (S.phase === 'lock' || (S.phase === 'reading' && S.question && isLockQ(S.question))) { if (!S.paused && !S.locks[i.team]) { ui.lock.focus = i.team; renderGame(S); } break; }
+        engine.buzz(i.team); break;
+      case 'double': engine.double(i.team); break;
+      case 'tlChar': {
+        const e = ui.tlE;
+        if (!canTurn(S)) break;
+        if (i.ch === 'back') e.pop();
+        else if (e.length < TL_LEN) { const c = TL_ALIAS[i.ch] || i.ch; if (tlIsDigit(c) || c === '=' || S.question.ops.includes(c)) e.push(c); }
+        renderGame(S);
+        break;
+      }
+      case 'tlSubmit': {
+        if (canTurn(S) && ui.tlE.length === TL_LEN) engine.answer(ui.tlE.slice(), S.active);
+        break;
+      }
+      case 'lockChar': {
+        if (!canLock(S) || S.locks[i.team] || inputOf(S.question) !== 'number') break;
+        ui.lock.focus = i.team; ui.lock.entry[i.team] = this.edited(ui.lock.entry[i.team], i.ch);
+        renderGame(S);
+        break;
+      }
+      case 'lockSubmit': {
+        if (!canLock(S) || S.locks[i.team]) break;
+        const e = ui.lock.entry[i.team];
+        if (e && e !== '-' && Number.isFinite(parseNum(e))) engine.answer(e, i.team);
+        break;
+      }
+      case 'lockChoice': {
+        if (!canLock(S) || S.locks[i.team] || inputOf(S.question) !== 'choice') break;
+        const c = S.question.choices[i.index];
+        if (c) { ui.lock.focus = 1 - i.team; engine.answer(c.key, i.team); }
+        break;
+      }
       case 'choice': {
         if (!canAnswer(S) || inputOf(S.question) !== 'choice') break;
         const c = S.question.choices[i.index];
@@ -2388,15 +3008,15 @@ const Controller = {
       case 'quit': if (Date.now() - ui.quitArmed < 3000) { ui.quitArmed = 0; engine.end(); } else { ui.quitArmed = Date.now(); renderGame(S); setTimeout(() => { if (ui.quitArmed && Date.now() - ui.quitArmed >= 3000) { ui.quitArmed = 0; if (ui.screen === 'game') renderGame(engine.state()); } }, 3100); } break;
     }
   },
-  edit(ch) {
-    let e = ui.entry;
+  edit(ch) { ui.entry = this.edited(ui.entry, ch); },
+  edited(e, ch) {
     if (ch === 'back') e = e.slice(0, -1);
     else if (ch === '-') e = e.startsWith('-') ? e.slice(1) : '-' + e;
-    else if (e.length >= 12) return;
+    else if (e.length >= 12) return e;
     else if (/\d/.test(ch)) e += ch;
     else if (ch === '.') { const part = e.split('/').pop(); if (!part.includes('.')) e += '.'; }
     else if (ch === '/') { if (/\d$/.test(e) && !e.includes('/')) e += '/'; }
-    ui.entry = e;
+    return e;
   }
 };
 
@@ -2428,6 +3048,25 @@ window.addEventListener('keydown', e => {
     else if (k === 'Enter') { if (!e.repeat) intent = { type: 'submit' }; else { e.preventDefault(); return; } }
     if (intent) { e.preventDefault(); Controller.intent(intent); }
     return;
+  }
+  const dblTeam = KEYS.double.indexOf(k);
+  if (dblTeam >= 0) { if (!e.repeat) Controller.intent({ type: 'double', team: dblTeam }); e.preventDefault(); return; }
+  if (canTurn(S)) {
+    const ch = TL_ALIAS[e.key] || e.key;
+    if (KEYS.buzz.includes(k)) { e.preventDefault(); return; }
+    else if (tlIsDigit(ch) || ch === '=' || S.question.ops.includes(ch) || (ch === '^' && S.question.ops.includes('^'))) intent = { type: 'tlChar', ch };
+    else if (k === 'Backspace') intent = { type: 'tlChar', ch: 'back' };
+    else if (k === 'Enter') { if (!e.repeat) intent = { type: 'tlSubmit' }; }
+    if (intent) { e.preventDefault(); Controller.intent(intent); return; }
+  }
+  if (canLock(S)) {
+    const f = ui.lock.focus, lockInput = inputOf(S.question);
+    if (KEYS.buzz.includes(k)) { if (!e.repeat) intent = { type: 'buzz', team: KEYS.buzz.indexOf(k) }; }
+    else if (lockInput === 'choice' && /^[1-6]$/.test(k)) { if (!e.repeat) intent = { type: 'lockChoice', team: f, index: Number(k) - 1 }; }
+    else if (lockInput === 'number' && /^[0-9./-]$/.test(k)) intent = { type: 'lockChar', team: f, ch: k };
+    else if (lockInput === 'number' && k === 'Backspace') intent = { type: 'lockChar', team: f, ch: 'back' };
+    else if (k === 'Enter') { if (!e.repeat) intent = { type: 'lockSubmit', team: f }; }
+    if (intent) { e.preventDefault(); Controller.intent(intent); return; }
   }
   const team = KEYS.buzz.indexOf(k);
   if (team >= 0) { if (!e.repeat) intent = { type: 'buzz', team }; else { e.preventDefault(); return; } }
@@ -2463,9 +3102,21 @@ window.addEventListener('pointercancel', endCubeDrag);
 /* Touch / mouse adapter */
 $$('.buzz').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); Controller.intent({ type: 'buzz', team: Number(b.dataset.team) }); }));
 $('#game').addEventListener('click', e => {
-  const btn = e.target.closest('button'); if (!btn) return;
+  const btn = e.target.closest('button');
+  if (!btn) {
+    const panel = e.target.closest('[data-lpanel]');
+    if (panel) Controller.intent({ type: 'buzz', team: Number(panel.dataset.lpanel) });
+    return;
+  }
   if (e.detail > 0) btn.blur();
-  if (btn.dataset.card !== undefined) Controller.intent({ type: 'card', index: Number(btn.dataset.card) });
+  if (btn.dataset.dbl !== undefined) Controller.intent({ type: 'double', team: Number(btn.dataset.dbl) });
+  else if (btn.dataset.tl !== undefined) Controller.intent({ type: 'tlChar', ch: btn.dataset.tl });
+  else if (btn.id === 'tlSubmit') Controller.intent({ type: 'tlSubmit' });
+  else if (btn.dataset.lk !== undefined) Controller.intent({ type: 'lockChar', team: Number(btn.dataset.team), ch: btn.dataset.lk });
+  else if (btn.dataset.lsub !== undefined) Controller.intent({ type: 'lockSubmit', team: Number(btn.dataset.lsub) });
+  else if (btn.dataset.lc !== undefined) Controller.intent({ type: 'lockChoice', team: Number(btn.dataset.team), index: Number(btn.dataset.lc) });
+  else if (btn.dataset.peek !== undefined) { const t = Number(btn.dataset.peek); ui.lock.peek[t] = Date.now(); const el = $('#lockentry' + t); if (el) el.innerHTML = lockEntryHtml(t); }
+  else if (btn.dataset.card !== undefined) Controller.intent({ type: 'card', index: Number(btn.dataset.card) });
   else if (btn.dataset.sc !== undefined) Controller.intent({ type: 'secretCard', index: Number(btn.dataset.sc) });
   else if (btn.id === 'scClearBtn') Controller.intent({ type: 'secretClear' });
   else if (btn.id === 'scSubmitBtn') Controller.intent({ type: 'submit' });
@@ -2519,7 +3170,8 @@ $('#backBtn').addEventListener('click', () => { FX.clear(); show('setup'); });
 function frame(now) {
   if (ui.screen === 'game') {
     engine.tick();
-    const S = engine.state(), rem = paintTimer(), sec = Math.ceil(rem / 1000), live = canAnswer(S), hurry = live && sec <= 3 && sec > 0;
+    const S = engine.state(), rem = paintTimer(), sec = Math.ceil(rem / 1000), live = canAnswer(S) || canLock(S) || canTurn(S), hurry = live && sec <= 3 && sec > 0;
+    if (S.phase === 'lock') [0, 1].forEach(t => { const p = ui.lock.peek[t]; if (p && Date.now() - p >= 1500) { ui.lock.peek[t] = 0; const el = $('#lockentry' + t); if (el) el.innerHTML = lockEntryHtml(t); } });
     if (hurry && sec !== ui.lastSec) Sound.play('tick');
     ui.lastSec = sec;
     const tm = $('.timer'); if (tm) tm.classList.toggle('hurry', hurry);
@@ -2541,7 +3193,7 @@ function boot(saved) {
   if (s && typeof s === 'object') settings = { ...DEFAULTS, ...s, teamNames: Array.isArray(s.teamNames) ? s.teamNames.slice(0, 2).map(String) : ['', ''], topics: Array.isArray(s.topics) ? s.topics : [] };
   // Settings saved before question kinds could be mixed used a single `source`.
   const so = (s && typeof s === 'object') ? s.sources : null;
-  settings.sources = (so && typeof so === 'object') ? { boxsum: !!so.boxsum, cubes: !!so.cubes, poker: so.poker === undefined ? !!(so.boxsum || so.cubes) : !!so.poker, secretcode: so.secretcode === undefined ? !!(so.boxsum || so.cubes || so.poker) : !!so.secretcode, bank: !!so.bank }
+  settings.sources = (so && typeof so === 'object') ? { boxsum: !!so.boxsum, cubes: !!so.cubes, poker: so.poker === undefined ? !!(so.boxsum || so.cubes) : !!so.poker, secretcode: so.secretcode === undefined ? !!(so.boxsum || so.cubes || so.poker) : !!so.secretcode, traffic: !!so.traffic, bank: !!so.bank }
     : (s && s.source === 'bank') ? { boxsum: false, cubes: false, poker: false, secretcode: false, bank: true } : { ...DEFAULTS.sources };
   delete settings.source;
   loadBank(DEMO_BANK, true);

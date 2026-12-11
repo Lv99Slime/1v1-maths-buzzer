@@ -1,0 +1,279 @@
+{
+  "title": "聖誕精靈工場爭霸（F1）",
+  "theme": "聖誕精靈工場爭霸（F1）",
+  "notes": "第 1 輪用 Buzzer 內置數方塊，不需題庫。第 2 輪先搶後答，答啱 1 分。第 3 輪兩隊同時作答，答啱各得 2 分。數字題只需輸入數字。 雙倍卡、同時作答、錯誤概念提示由 1v1 Maths Buzzer 處理。",
+  "keepOrder": true,
+  "rounds": {
+    "2": {
+      "title": "搶答（答啱 1 分）",
+      "intro": "先搶答，再作答。答啱得 1 分；答錯，對方可以補答。"
+    },
+    "3": {
+      "title": "雪橇密碼（兩隊同時作答）",
+      "intro": "兩隊同時計，各自鎖定答案，鎖定後對方看不到，一齊揭曉。答啱各得 2 分。"
+    }
+  },
+  "match": {
+    "sources": [
+      "cubes",
+      "bank"
+    ],
+    "questionCount": 17,
+    "cubeLevel": "ramp",
+    "order": "rounds",
+    "winMode": "questions",
+    "answerMode": "buzz",
+    "pointsCorrect": 1,
+    "pointsSteal": 1,
+    "wrongPenalty": 0,
+    "steal": true,
+    "doubleCards": 1,
+    "suddenDeath": true
+  },
+  "questions": [
+    {
+      "id": "R2-01",
+      "round": 2,
+      "topic": "數列規律",
+      "type": "numeric",
+      "question": "聖誕樹第 1 行掛 1 個燈，第 2 行掛 3 個，第 3 行掛 5 個，如此類推。頭 5 行一共掛了多少個燈？",
+      "options": null,
+      "answer": "25",
+      "explanation": "1 + 3 + 5 + 7 + 9 = 25。頭 n 行一共有 n² 個燈。",
+      "timeLimitSec": 45,
+      "points": 1,
+      "traps": {
+        "9": "只計了第 5 行的燈"
+      }
+    },
+    {
+      "id": "R2-02",
+      "round": 2,
+      "topic": "數列規律",
+      "type": "numeric",
+      "question": "同一個掛法，小精靈剛好用完 64 個燈。他掛了多少行？",
+      "options": null,
+      "answer": "8",
+      "explanation": "頭 n 行一共 n² 個燈，8² = 64，所以是 8 行。",
+      "timeLimitSec": 45,
+      "points": 1,
+      "traps": {
+        "32": "64 ÷ 2：以為每行 2 個燈"
+      }
+    },
+    {
+      "id": "R2-03",
+      "round": 2,
+      "topic": "正負數",
+      "type": "numeric",
+      "question": "北極早上 6 時的氣溫是 −18°C，之後每小時上升 3°C。中午 12 時的氣溫是多少 °C？",
+      "options": null,
+      "answer": "0",
+      "explanation": "6 時至 12 時共 6 小時，−18 + 3 × 6 = 0。",
+      "timeLimitSec": 45,
+      "points": 1,
+      "traps": {
+        "18": "忘了起點是 −18°C，只計了 3 × 6",
+        "−36": "氣溫是上升，要加，不是減"
+      }
+    },
+    {
+      "id": "R2-04",
+      "round": 2,
+      "topic": "正負數",
+      "type": "mc",
+      "question": "氣溫本來是 −5°C，再下降 7°C，變成多少？",
+      "options": [
+        "2°C",
+        "−2°C",
+        "−12°C",
+        "12°C"
+      ],
+      "answer": "−12°C",
+      "explanation": "−5 − 7 = −12。下降要減，不是 7 − 5。",
+      "timeLimitSec": 30,
+      "points": 1,
+      "traps": {
+        "−2°C": "計成 7 − 5，方向搞錯",
+        "2°C": "計成 −5 + 7，下降要減",
+        "12°C": "只計 5 + 7，漏了負號"
+      }
+    },
+    {
+      "id": "R2-05",
+      "round": 2,
+      "topic": "雞兔同籠",
+      "type": "numeric",
+      "question": "工場裏有小精靈（每隻 2 隻腳）和馴鹿（每隻 4 隻腳），一共 10 個頭、28 隻腳。有多少隻馴鹿？",
+      "options": null,
+      "answer": "4",
+      "explanation": "假設全是小精靈有 20 隻腳，多出 8 隻；每隻馴鹿多 2 隻腳，8 ÷ 2 = 4。",
+      "timeLimitSec": 60,
+      "points": 1,
+      "traps": {
+        "6": "答了小精靈的數目，不是馴鹿"
+      }
+    },
+    {
+      "id": "R2-06",
+      "round": 2,
+      "topic": "計算陷阱",
+      "type": "numeric",
+      "question": "工場裏有 5 隻馴鹿、8 隻小精靈和 2 個雪人（雪人有頭沒有腳）。一共有多少隻腳？",
+      "options": null,
+      "answer": "36",
+      "explanation": "5 × 4 + 8 × 2 = 20 + 16 = 36。雪人沒有腳，不用計。",
+      "timeLimitSec": 45,
+      "points": 1,
+      "traps": {
+        "40": "雪人沒有腳，不用計"
+      }
+    },
+    {
+      "id": "R2-07",
+      "round": 2,
+      "topic": "計數",
+      "type": "numeric",
+      "question": "5 位同學交換禮物，每兩人之間互相送一份（甲送乙一份，乙也送甲一份）。一共送出多少份禮物？",
+      "options": null,
+      "answer": "20",
+      "explanation": "每人送給其餘 4 人，5 × 4 = 20。當成握手會錯算成 10。",
+      "timeLimitSec": 45,
+      "points": 1,
+      "traps": {
+        "10": "當成握手：互相送是每人各送一份，不用除以 2"
+      }
+    },
+    {
+      "id": "R2-08",
+      "round": 2,
+      "topic": "邏輯",
+      "type": "mc",
+      "question": "三個禮物盒中只有一個有鑰匙，三句話中只有一句是真的。紅盒：「鑰匙在這裏。」綠盒：「鑰匙不在這裏。」金盒：「鑰匙不在紅盒。」鑰匙在哪個盒？",
+      "options": [
+        "紅盒",
+        "綠盒",
+        "金盒"
+      ],
+      "answer": "綠盒",
+      "explanation": "鑰匙在紅盒或金盒都會有兩句真；只有在綠盒時剛好一句真（金盒）。",
+      "timeLimitSec": 60,
+      "points": 1
+    },
+    {
+      "id": "R2-B1",
+      "round": 2,
+      "topic": "數列規律",
+      "type": "numeric",
+      "backup": true,
+      "question": "同一個掛法（1、3、5、……），第 10 行要掛多少個燈？",
+      "options": null,
+      "answer": "19",
+      "explanation": "第 n 行掛 2n − 1 個燈，2 × 10 − 1 = 19。",
+      "timeLimitSec": 45,
+      "points": 1,
+      "traps": {
+        "21": "第 n 行是 2n − 1，不是 2n + 1",
+        "100": "計了頭 10 行的總數，不是第 10 行"
+      }
+    },
+    {
+      "id": "R2-B2",
+      "round": 2,
+      "topic": "正負數",
+      "type": "numeric",
+      "backup": true,
+      "question": "晚上氣溫是 −8°C，第二天中午上升了 11°C。中午的氣溫是多少 °C？",
+      "options": null,
+      "answer": "3",
+      "explanation": "−8 + 11 = 3。",
+      "timeLimitSec": 30,
+      "points": 1,
+      "traps": {
+        "−3": "上升要加：−8 + 11，不是 8 − 11"
+      }
+    },
+    {
+      "id": "R2-B3",
+      "round": 2,
+      "topic": "雞兔同籠",
+      "type": "numeric",
+      "backup": true,
+      "question": "小精靈和馴鹿一共 12 個頭、34 隻腳。有多少隻馴鹿？",
+      "options": null,
+      "answer": "5",
+      "explanation": "全當小精靈有 24 隻腳，多出 10 隻，10 ÷ 2 = 5。",
+      "timeLimitSec": 60,
+      "points": 1,
+      "traps": {
+        "7": "答了小精靈的數目，不是馴鹿"
+      }
+    },
+    {
+      "id": "R2-B4",
+      "round": 2,
+      "topic": "計數",
+      "type": "numeric",
+      "backup": true,
+      "question": "6 位同學互道聖誕快樂，每兩人握手一次。一共握手多少次？",
+      "options": null,
+      "answer": "15",
+      "explanation": "6 × 5 ÷ 2 = 15。每次握手有兩個人，所以要除以 2。",
+      "timeLimitSec": 45,
+      "points": 1,
+      "traps": {
+        "30": "6 × 5 之後未除以 2：每次握手有兩個人"
+      }
+    },
+    {
+      "id": "R3-01",
+      "round": 3,
+      "topic": "運算次序",
+      "type": "numeric",
+      "question": "雪橇密碼①：12 + 6 × 12 − 10 ÷ 2 = ?",
+      "options": null,
+      "answer": "79",
+      "explanation": "先乘除後加減：12 + 72 − 5 = 79。由左計到右會錯得 103。",
+      "timeLimitSec": 150,
+      "points": 2,
+      "mode": "both",
+      "traps": {
+        "103": "由左至右計，未有先乘除"
+      }
+    },
+    {
+      "id": "R3-02",
+      "round": 3,
+      "topic": "運算次序",
+      "type": "numeric",
+      "question": "雪橇密碼②：24 − 4 × (−3) + 18 ÷ (−6) = ?",
+      "options": null,
+      "answer": "33",
+      "explanation": "24 + 12 − 3 = 33。由左計到右會錯得 7。",
+      "timeLimitSec": 150,
+      "points": 2,
+      "mode": "both",
+      "traps": {
+        "7": "由左至右計，未有先乘除",
+        "9": "−4 × (−3) 計錯號：負負得正"
+      }
+    },
+    {
+      "id": "R3-03",
+      "round": 3,
+      "topic": "運算次序",
+      "type": "numeric",
+      "question": "雪橇密碼③：−3² + (−2)² × 5 − 20 ÷ 4 = ?",
+      "options": null,
+      "answer": "6",
+      "explanation": "−3² = −9，(−2)² = 4：−9 + 20 − 5 = 6。把 −3² 當 9 會錯得 24。",
+      "timeLimitSec": 150,
+      "points": 2,
+      "mode": "both",
+      "traps": {
+        "24": "把 −3² 當成 (−3)² = 9",
+        "−34": "(−2)² 計成 −4：負數的平方是正數"
+      }
+    }
+  ]
+}
